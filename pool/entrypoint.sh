@@ -31,7 +31,7 @@ cat > "$CONF" <<EOF
 "bchsig" : "${COINBASE_SIG:-/YANTER/}",
 "serverurl" : [ "0.0.0.0:3333" ],
 "mindiff" : 1,
-"startdiff" : ${START_DIFF:-1024},
+"startdiff" : ${START_DIFF:-4096},
 "maxdiff" : 0,
 "update_interval" : 30,
 "logdir" : "${LOG_DIR}"

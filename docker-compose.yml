@@ -29,7 +29,7 @@ services:
       POOL_FEE: ${POOL_FEE:-0}
       RPC_USER: ${RPC_USER}
       RPC_PASSWORD: ${RPC_PASSWORD}
-      START_DIFF: ${START_DIFF:-1024}
+      START_DIFF: ${START_DIFF:-4096}
       COINBASE_SIG: ${COINBASE_SIG:-/YANTER/}
     volumes:
       - ./data/pool-logs:/logs
