@@ -1,0 +1,69 @@
+name: yanter
+
+services:
+  # Nœud Bitcoin Cash (BCHN). Fournit les modèles de blocs à la pool.
+  node:
+    image: zquestz/bitcoin-cash-node
+    restart: unless-stopped
+    command: >
+      bitcoind
+      -server=1
+      -printtoconsole
+      -rpcbind=0.0.0.0
+      -rpcallowip=172.16.0.0/12
+      -rpcuser=${RPC_USER}
+      -rpcpassword=${RPC_PASSWORD}
+      -zmqpubhashblock=tcp://0.0.0.0:28332
+    volumes:
+      - ./data/node:/data
+    ports:
+      - "8333:8333" # pair-à-pair BCH (facultatif mais utile au réseau)
+
+  # Moteur de pool asicseer-pool (SPLNS).
+  pool:
+    build: ./pool
+    restart: unless-stopped
+    depends_on: [node]
+    environment:
+      POOL_BCH_ADDRESS: ${POOL_BCH_ADDRESS}
+      POOL_FEE: ${POOL_FEE:-0}
+      RPC_USER: ${RPC_USER}
+      RPC_PASSWORD: ${RPC_PASSWORD}
+      START_DIFF: ${START_DIFF:-1024}
+      COINBASE_SIG: ${COINBASE_SIG:-/YANTER/}
+    volumes:
+      - ./data/pool-logs:/logs
+    ports:
+      - "3333:3333" # stratum : c'est ici que les mineurs se connectent
+
+  # Site web + API de statistiques (lit les fichiers écrits par la pool).
+  web:
+    build: ./web
+    restart: unless-stopped
+    environment:
+      POOL_LOG_DIR: /logs
+      DATA_DIR: /data
+      RPC_URL: http://node:8332
+      RPC_USER: ${RPC_USER}
+      RPC_PASSWORD: ${RPC_PASSWORD}
+      STRATUM_HOST: ${DOMAIN}
+      STRATUM_PORT: "3333"
+      POOL_FEE: ${POOL_FEE:-0}
+      MINER_NAMES: ${MINER_NAMES:-}
+    volumes:
+      - ./data/pool-logs:/logs:ro
+      - ./data/web:/data
+
+  # HTTPS automatique devant le site.
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [web]
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./data/caddy:/data
+    ports:
+      - "80:80"
+      - "443:443"
