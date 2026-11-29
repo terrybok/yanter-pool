@@ -186,3 +186,7 @@ td a, .note a { color: var(--accent); text-decoration: none; }
 td a:hover { text-decoration: underline; }
 .eur { color: var(--ink-3); font-size: 12.5px; margin-left: 6px; }
 .mini .sub { margin-top: 4px; min-height: 1em; }
+td a.miner-link { color: inherit; }
+td a.miner-link:hover .addr { color: var(--ink); }
+#user-out .chart { margin: 14px 0 22px; }
+#user-out .note { margin-top: 22px; }

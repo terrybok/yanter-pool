@@ -220,9 +220,22 @@ def build_miner(addr):
     if not isinstance(d, dict):
         return None
     perf = (d.get("performance") or {}).get("workers") or {}
-    workers = [{"name": name or "(sans nom)", "hashrate": w.get("hashrate") or 0,
-                "shares_per_second": w.get("sharesPerSecond") or 0}
-               for name, w in sorted(perf.items())]
+    # Relevés horaires des dernières 24 h : courbe du mineur et moyenne par machine.
+    history, sums = [], {}
+    for sample in d.get("performanceSamples") or []:
+        per_worker = sample.get("workers") or {}
+        t = ts(sample.get("created"))
+        if t:
+            history.append({"t": t, "v": sum((w.get("hashrate") or 0) for w in per_worker.values())})
+        for name, w in per_worker.items():
+            sums.setdefault(name, []).append(w.get("hashrate") or 0)
+    history.sort(key=lambda p: p["t"])
+    hours = max(len(history), 1)
+    workers = [{"name": name or "(sans nom)",
+                "hashrate": (perf.get(name) or {}).get("hashrate") or 0,
+                "hashrate_24h": sum(sums.get(name, [])) / hours,
+                "shares_per_second": (perf.get(name) or {}).get("sharesPerSecond") or 0}
+               for name in sorted(set(perf) | set(sums))]
     payments = [{"amount": p.get("amount"), "time": ts(p.get("created")), "link": p.get("transactionInfoLink")}
                 for p in (mc(f"/miners/{quote(addr)}/payments?pageSize=10") or [])]
     if not workers and not payments and not d.get("pendingBalance") and not d.get("totalPaid"):
@@ -236,6 +249,9 @@ def build_miner(addr):
         "paid_today": d.get("todayPaid") or 0,
         "last_payment": ts(d.get("lastPayment")),
         "blocks": (d.get("totalConfirmedBlocks") or 0) + (d.get("totalPendingBlocks") or 0),
+        "effort": d.get("minerEffort"),
+        "history": history,
+        "price_eur": cached("price", 600, dgb_price),
         "workers": workers,
         "payments": payments,
     }

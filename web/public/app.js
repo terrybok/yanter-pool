@@ -137,7 +137,7 @@ function renderMiners(d) {
   }
 
   $("miners-body").innerHTML = miners.length ? miners.map((m) => `<tr>
-      <td><i class="sw" style="background:${colors[m.address]}"></i>${who(m.name, m.address)}</td>
+      <td><i class="sw" style="background:${colors[m.address]}"></i><a class="miner-link" href="?adresse=${encodeURIComponent(m.address)}#mon-mineur" title="Voir les statistiques de ce mineur">${who(m.name, m.address)}</a></td>
       <td class="r">${hashText(m.hashrate)}</td>
       <td class="r">${total > 0 ? nf((m.hashrate / total) * 100, 1) + " %" : "—"}</td>
       <td class="r">${dgb(m.pending)}${eurSmall(m.pending)}</td>
@@ -171,8 +171,7 @@ function renderPayments(d) {
 
 /* ── graphique (SVG, sans bibliothèque) ── */
 let range = "24h";
-function drawChart(points) {
-  const box = $("chart");
+function drawChart(points, box = $("chart"), hours = range === "24h") {
   if (points.length < 2) {
     box.innerHTML = '<div class="empty-chart">Le graphique se remplit au fil des minutes,<br>dès que des mineurs sont connectés.</div>';
     return;
@@ -198,7 +197,7 @@ function drawChart(points) {
   for (let i = 0; i <= n; i++) {
     const t = t0 + ((t1 - t0) * i) / n;
     const dt = new Date(t * 1000);
-    const txt = range === "24h" ? dt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : dt.toLocaleDateString("fr-FR", { day: "2-digit", month: "short" });
+    const txt = hours ? dt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : dt.toLocaleDateString("fr-FR", { day: "2-digit", month: "short" });
     grid += `<text class="tick" x="${x(t)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === n ? "end" : "middle"}">${txt}</text>`;
   }
 
@@ -241,7 +240,7 @@ document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("clic
   document.querySelectorAll(".seg button").forEach((o) => o.classList.toggle("on", o === b));
   loadChart();
 }));
-window.addEventListener("resize", () => drawChart(lastPoints));
+window.addEventListener("resize", () => { drawChart(lastPoints); if (lastMiner) drawMinerChart(lastMiner); });
 
 /* ── mon mineur ── */
 async function lookup(addr) {
@@ -249,30 +248,44 @@ async function lookup(addr) {
   addr = addr.trim();
   if (!addr) return;
   try { localStorage.setItem("yanter-addr", addr); } catch { /* stockage indisponible */ }
+  // adresse dans l'URL : la page de ses statistiques peut être mise en favori ou partagée
+  try { history.replaceState(null, "", `?adresse=${encodeURIComponent(addr)}#mon-mineur`); } catch { /* sans gravité */ }
   const res = await fetch(`/api/miner/${encodeURIComponent(addr)}`).catch(() => null);
   if (!res || !res.ok) {
     out.innerHTML = `<p class="note err">Aucun mineur trouvé pour cette adresse. Elle apparaît une dizaine de minutes après la première connexion d'une machine.</p>`;
     return;
   }
   const u = await res.json();
+  if (u.price_eur) price = u.price_eur;
   const now = Date.now() / 1000;
   out.innerHTML = `
     <div class="mini">
-      <div><p class="label">Taux de hash</p><p class="num">${hashHtml(u.hashrate)}</p></div>
+      <div><p class="label">Taux de hash actuel</p><p class="num">${hashHtml(u.hashrate)}</p><p class="sub">${u.workers.filter((w) => w.hashrate > 0).length} machine(s) en ligne</p></div>
       <div><p class="label">Solde en attente</p><p class="num">${nf(u.pending, 2)}<small>DGB</small></p><p class="sub">${eur(u.pending)}</p></div>
       <div><p class="label">Déjà payé</p><p class="num">${nf(u.paid, 2)}<small>DGB</small></p><p class="sub">${eur(u.paid)}</p></div>
-      <div><p class="label">Dernier paiement</p><p class="num" style="font-size:17px;white-space:normal">${ago(u.last_payment, now)}</p></div>
+      <div><p class="label">Dernier paiement</p><p class="num" style="font-size:17px;white-space:normal">${ago(u.last_payment, now)}</p><p class="sub">${u.blocks ? `${nf(u.blocks)} bloc(s) trouvé(s) par vos machines` : ""}</p></div>
     </div>
+    <p class="note">Votre taux de hash sur 24 heures${u.effort != null ? ` · effort personnel depuis le dernier bloc : ${nf(u.effort * 100, 1)} %` : ""}</p>
+    <div class="chart" id="miner-chart" style="height:190px"></div>
     <div class="table-scroll"><table>
-      <thead><tr><th>Machine</th><th>État</th><th class="r">Taux de hash</th></tr></thead>
+      <thead><tr><th>Machine</th><th>État</th><th class="r">Actuel</th><th class="r">Moyenne 24 h</th></tr></thead>
       <tbody>${u.workers.map((w) => `<tr><td><b>${esc(w.name)}</b></td>
           <td><span class="tag ${w.hashrate > 0 ? "confirmed" : "idle"}">${w.hashrate > 0 ? "En ligne" : "Inactive"}</span></td>
-          <td class="r">${hashText(w.hashrate)}</td></tr>`).join("") || '<tr><td colspan="3" class="empty">Aucune machine en ligne en ce moment.</td></tr>'}</tbody>
+          <td class="r">${hashText(w.hashrate)}</td><td class="r">${hashText(w.hashrate_24h)}</td></tr>`).join("") || '<tr><td colspan="4" class="empty">Aucune machine en ligne en ce moment.</td></tr>'}</tbody>
     </table></div>
     ${u.payments.length ? `<p class="note">Vos derniers paiements</p><div class="table-scroll"><table>
       <thead><tr><th>Date</th><th class="r">Montant</th><th class="r">Transaction</th></tr></thead>
       <tbody>${u.payments.map((p) => `<tr><td>${p.time ? dateText(p.time) : "—"}</td><td class="r">${dgb(p.amount)}</td><td class="r">${txLink(p.link)}</td></tr>`).join("")}</tbody>
     </table></div>` : ""}`;
+  lastMiner = u;
+  drawMinerChart(u);
+}
+let lastMiner = null;
+function drawMinerChart(u) {
+  const box = $("miner-chart");
+  if (!box) return;
+  if (u.history.length < 2) box.innerHTML = '<div class="empty-chart">La courbe apparaît après quelques heures de minage.</div>';
+  else drawChart(u.history, box, true);
 }
 $("lookup").addEventListener("submit", (e) => { e.preventDefault(); lookup($("addr").value); });
 
@@ -299,6 +312,6 @@ loadChart();
 setInterval(refresh, 30000);
 setInterval(loadChart, 120000);
 try {
-  const saved = localStorage.getItem("yanter-addr");
+  const saved = new URLSearchParams(location.search).get("adresse") || localStorage.getItem("yanter-addr");
   if (saved) { $("addr").value = saved; lookup(saved); }
 } catch { /* stockage indisponible */ }

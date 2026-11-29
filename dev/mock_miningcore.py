@@ -82,7 +82,11 @@ def miner(addr):
             "lastPayment": mine[0]["created"] if mine else None,
             "performance": {"created": iso(now),
                             "workers": {n: {"hashrate": h, "sharesPerSecond": 0.07} for n, h in workers.items()}},
-            "totalConfirmedBlocks": 4, "totalPendingBlocks": 0}
+            "performanceSamples": [
+                {"created": iso(now - timedelta(hours=h)),
+                 "workers": {n: {"hashrate": v * (1 + .05 * math.sin(h + len(n))), "sharesPerSecond": 0.07}
+                             for n, v in workers.items()}} for h in range(24, 0, -1)],
+            "minerEffort": 0.31, "totalConfirmedBlocks": 4, "totalPendingBlocks": 0}
 
 
 class Handler(BaseHTTPRequestHandler):
