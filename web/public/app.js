@@ -53,7 +53,8 @@ function colorMap(addresses) {
 function render(d) {
   const cfg = d.config;
   const pool = d.pool || {};
-  $("stratum").textContent = `stratum+tcp://${cfg.stratum_host || location.hostname}:${cfg.stratum_port}`;
+  $("stratum").textContent = cfg.stratum_host || location.hostname;
+  $("port").textContent = cfg.stratum_port;
   const state = !d.online ? "off" : d.syncing ? "sync" : "on";
   $("pill").className = `pill ${state}`;
   const sync = d.sync;

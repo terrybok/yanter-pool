@@ -46,12 +46,13 @@
       <p class="lead">YANTER est une pool privée. Quand un bloc tombe, la récompense est répartie <strong>selon le travail fourni par chacun</strong>, puis versée automatiquement sur votre adresse DGB.</p>
     </div>
     <div class="card connect">
-      <p class="label">Adresse de la pool</p>
+      <p class="label">Adresse de la pool (Stratum Host)</p>
       <div class="copy">
-        <code id="stratum">stratum+tcp://…</code>
+        <code id="stratum">…</code>
         <button type="button" id="copy-btn" data-copy="stratum">Copier</button>
       </div>
       <dl class="kv">
+        <div><dt>Port</dt><dd><code id="port">3333</code></dd></div>
         <div><dt>Utilisateur</dt><dd><code>votre_adresse_DGB.nom_machine</code></dd></div>
         <div><dt>Mot de passe</dt><dd><code>x</code></dd></div>
         <div><dt>Frais de pool</dt><dd id="fee">—</dd></div>

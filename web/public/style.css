@@ -72,7 +72,7 @@ h1 { font-size: clamp(34px, 5vw, 54px); line-height: 1.06; letter-spacing: -.025
 
 .connect { margin: 0; }
 .copy { display: flex; gap: 8px; align-items: stretch; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 6px 6px 6px 14px; }
-.copy code { flex: 1; align-self: center; overflow-wrap: anywhere; font-size: 12.5px; letter-spacing: -.01em; color: var(--accent); }
+.copy code { flex: 1; align-self: center; overflow-wrap: anywhere; font-size: 15px; color: var(--accent); }
 button { font: inherit; cursor: pointer; }
 .copy button, .lookup button { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 7px; padding: 8px 14px; font-weight: 650; font-size: 14px; }
 .copy button:hover, .lookup button:hover { filter: brightness(1.08); }
