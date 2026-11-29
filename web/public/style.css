@@ -49,6 +49,7 @@ code { font-family: var(--mono); font-size: .92em; }
 .pill b { font-weight: 500; }
 .pill.on i { background: var(--good); box-shadow: 0 0 0 3px rgba(83, 197, 86, .18); }
 .pill.off i { background: var(--bad); }
+.pill.sync i { background: var(--warn); box-shadow: 0 0 0 3px rgba(224, 165, 38, .18); }
 
 /* ── héros ── */
 .hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; padding: 64px 0 44px; }

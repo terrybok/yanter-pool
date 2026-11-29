@@ -54,9 +54,10 @@ function render(d) {
   const cfg = d.config;
   const pool = d.pool || {};
   $("stratum").textContent = `stratum+tcp://${cfg.stratum_host || location.hostname}:${cfg.stratum_port}`;
-  $("pill").className = `pill ${d.online ? "on" : "off"}`;
-  $("pill-text").textContent = d.online ? "Pool en ligne" : "Pool hors ligne";
-  $("updated").textContent = d.online ? "données en direct" : "en attente de la pool";
+  const state = !d.online ? "off" : d.syncing ? "sync" : "on";
+  $("pill").className = `pill ${state}`;
+  $("pill-text").textContent = { off: "Pool hors ligne", sync: "Synchronisation de la blockchain…", on: "Pool en ligne" }[state];
+  $("updated").textContent = { off: "en attente de la pool", sync: "le nœud télécharge la blockchain, minage pas encore possible", on: "données en direct" }[state];
   if (!d.online) return;
 
   $("fee").textContent = cfg.pool_fee > 0 ? `${nf(cfg.pool_fee, cfg.pool_fee % 1 ? 1 : 0)} %` : "0 % — tout est partagé";

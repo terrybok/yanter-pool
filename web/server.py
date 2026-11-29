@@ -141,6 +141,9 @@ def build_summary():
     return {
         "now": int(time.time()),
         "online": True,
+        # Tant que le nœud télécharge la blockchain, Miningcore ne démarre pas
+        # la pool et ne connaît pas encore la difficulté du réseau.
+        "syncing": not difficulty,
         "config": config,
         "pool": {
             "hashrate": stats.get("poolHashrate") or 0,
