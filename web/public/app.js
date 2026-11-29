@@ -15,6 +15,12 @@ function hashParts(v) {
 }
 const hashText = (v) => hashParts(v).join(" ");
 const hashHtml = (v) => { const [n, u] = hashParts(v); return `${n}<small>${u}</small>`; };
+function bigHtml(v) {
+  const units = ["", "k", "M", "G", "T", "P"];
+  let i = 0;
+  while (v >= 1000 && i < units.length - 1) { v /= 1000; i++; }
+  return `${nf(v, v >= 100 ? 0 : v >= 10 ? 1 : 2)}<small>${units[i]}</small>`;
+}
 const dgb = (v, d = 2) => `${nf(v || 0, d)} DGB`;
 const shortAddr = (a) => { const s = String(a || ""); return s.length > 16 ? `${s.slice(0, 7)}…${s.slice(-6)}` : s; };
 const who = (name, addr) => `${name ? `<span class="who">${esc(name)}</span>` : ""}<span class="addr">${esc(shortAddr(addr))}</span>`;
@@ -80,9 +86,17 @@ function render(d) {
 
   $("t-hash").innerHTML = hashHtml(pool.hashrate);
   const net = d.network || {};
-  $("t-hash-sub").textContent = net.hashrate ? `réseau SHA-256 : ${hashText(net.hashrate)}` : " ";
+  $("t-hash-sub").textContent = "relevé en direct";
   $("t-miners").textContent = nf(pool.miners || 0);
-  $("t-miners-sub").textContent = pool.block_reward ? `récompense par bloc : ${dgb(pool.block_reward, 0)}` : " ";
+  $("t-miners-sub").textContent = `${nf(d.miners.length)} adresse(s) sur 24 h`;
+
+  $("t-effort").innerHTML = pool.effort != null && pool.hashrate > 0 ? `${nf(pool.effort * 100, pool.effort < 1 ? 1 : 0)}<small>%</small>` : "—";
+  $("t-reward").innerHTML = pool.block_reward ? `${nf(pool.block_reward, 2)}<small>DGB</small>` : "—";
+  $("t-reward-sub").textContent = pool.total_paid ? `${dgb(pool.total_paid, 0)} déjà versés aux mineurs` : "aucun versement pour l'instant";
+  $("t-diff").innerHTML = net.difficulty ? bigHtml(net.difficulty) : "—";
+  $("t-diff-sub").textContent = net.hashrate ? `réseau SHA-256 : ${hashText(net.hashrate)}` : "\u00a0";
+  $("t-height").textContent = net.height ? nf(net.height) : "—";
+  $("t-height-sub").textContent = net.peers != null ? `nœud relié à ${nf(net.peers)} pairs` : "\u00a0";
 
   if (net.difficulty && pool.hashrate > 0) {
     const [n, u] = duration((net.difficulty * 2 ** 32) / pool.hashrate);
