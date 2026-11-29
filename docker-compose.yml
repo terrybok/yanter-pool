@@ -9,6 +9,7 @@ services:
     environment:
       RPC_USER: ${RPC_USER}
       RPC_PASSWORD: ${RPC_PASSWORD}
+      DBCACHE: ${DBCACHE:-3000}
     volumes:
       - ./data/node:/data
       - ./data/shared:/shared
