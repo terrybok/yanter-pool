@@ -111,6 +111,23 @@ def node_sync():
         return None
 
 
+PRICE_URL = os.environ.get("PRICE_URL", "https://api.coingecko.com/api/v3/simple/price?ids=digibyte&vs_currencies=eur")
+_last_price = {"v": None}
+
+
+def dgb_price():
+    """Cours du DGB en euros (CoinGecko). Garde la dernière valeur connue en cas d'échec."""
+    try:
+        req = urllib.request.Request(PRICE_URL, headers={"User-Agent": "pool-stats", "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=6) as r:
+            value = float(json.loads(r.read())["digibyte"]["eur"])
+        if value > 0:
+            _last_price["v"] = value
+    except Exception:
+        pass
+    return _last_price["v"]
+
+
 def build_summary():
     sync = cached("sync", 15, node_sync)
     info = (mc("") or {}).get("pool")
@@ -121,7 +138,7 @@ def build_summary():
     }
     if not info:
         return {"now": int(time.time()), "online": False, "syncing": bool(sync and sync["syncing"]),
-                "sync": sync, "config": config, "pool": None,
+                "sync": sync, "config": config, "pool": None, "price_eur": cached("price", 600, dgb_price),
                 "network": None, "miners": [], "blocks": [], "payments": []}
 
     names = miner_names()
@@ -173,6 +190,7 @@ def build_summary():
         # la pool et ne connaît pas encore la difficulté du réseau.
         "syncing": sync["syncing"] if sync else not difficulty,
         "sync": sync,
+        "price_eur": cached("price", 600, dgb_price),
         "config": config,
         "pool": {
             "hashrate": stats.get("poolHashrate") or 0,

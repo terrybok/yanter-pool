@@ -184,3 +184,5 @@ details p { color: var(--ink-2); font-size: 14.5px; margin: 8px 0 0; }
 
 td a, .note a { color: var(--accent); text-decoration: none; }
 td a:hover { text-decoration: underline; }
+.eur { color: var(--ink-3); font-size: 12.5px; margin-left: 6px; }
+.mini .sub { margin-top: 4px; min-height: 1em; }

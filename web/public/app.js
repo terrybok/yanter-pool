@@ -55,10 +55,15 @@ function colorMap(addresses) {
   return map;
 }
 
+let price = null; // cours du DGB en euros (null si indisponible)
+const eur = (amount) => (price && amount > 0 ? `≈ ${nf(amount * price, 2)} €` : "");
+const eurSmall = (amount) => (eur(amount) ? ` <span class="eur">${eur(amount)}</span>` : "");
+
 /* ── rendu principal ── */
 function render(d) {
   const cfg = d.config;
   const pool = d.pool || {};
+  price = d.price_eur || null;
   $("stratum").textContent = cfg.stratum_host || location.hostname;
   $("port").textContent = cfg.stratum_port;
   const state = !d.online ? "off" : d.syncing ? "sync" : "on";
@@ -92,7 +97,8 @@ function render(d) {
 
   $("t-effort").innerHTML = pool.effort != null && pool.hashrate > 0 ? `${nf(pool.effort * 100, pool.effort < 1 ? 1 : 0)}<small>%</small>` : "—";
   $("t-reward").innerHTML = pool.block_reward ? `${nf(pool.block_reward, 2)}<small>DGB</small>` : "—";
-  $("t-reward-sub").textContent = pool.total_paid ? `${dgb(pool.total_paid, 0)} déjà versés aux mineurs` : "aucun versement pour l'instant";
+  $("t-reward-sub").textContent = price ? `${eur(pool.block_reward)} · 1 DGB = ${nf(price, 4)} €` : "cours indisponible";
+  if (pool.total_paid) $("pay-sub").textContent += ` ${dgb(pool.total_paid, 0)} déjà versés${eur(pool.total_paid) ? ` (${eur(pool.total_paid)})` : ""}.`;
   $("t-diff").innerHTML = net.difficulty ? bigHtml(net.difficulty) : "—";
   $("t-diff-sub").textContent = net.hashrate ? `réseau SHA-256 : ${hashText(net.hashrate)}` : "\u00a0";
   $("t-height").textContent = net.height ? nf(net.height) : "—";
@@ -134,8 +140,8 @@ function renderMiners(d) {
       <td><i class="sw" style="background:${colors[m.address]}"></i>${who(m.name, m.address)}</td>
       <td class="r">${hashText(m.hashrate)}</td>
       <td class="r">${total > 0 ? nf((m.hashrate / total) * 100, 1) + " %" : "—"}</td>
-      <td class="r">${dgb(m.pending)}</td>
-      <td class="r">${dgb(m.paid)}</td>
+      <td class="r">${dgb(m.pending)}${eurSmall(m.pending)}</td>
+      <td class="r">${dgb(m.paid)}${eurSmall(m.paid)}</td>
     </tr>`).join("") : '<tr><td colspan="5" class="empty">Aucun mineur connecté pour l\'instant.</td></tr>';
 }
 
@@ -149,7 +155,7 @@ function renderBlocks(d) {
     <td><span class="tag ${cls[b.status] || "idle"}">${label[b.status] || esc(b.status)}${b.status === "pending" && b.progress > 0 ? ` ${nf(b.progress * 100)} %` : ""}</span></td>
     <td>${who(b.miner_name, b.miner)}</td>
     <td class="r">${b.effort != null ? nf(b.effort * 100) + " %" : "—"}</td>
-    <td class="r">${b.reward ? dgb(b.reward) : "—"}</td>
+    <td class="r">${b.reward ? dgb(b.reward) + eurSmall(b.reward) : "—"}</td>
   </tr>`).join("");
 }
 
@@ -253,8 +259,8 @@ async function lookup(addr) {
   out.innerHTML = `
     <div class="mini">
       <div><p class="label">Taux de hash</p><p class="num">${hashHtml(u.hashrate)}</p></div>
-      <div><p class="label">Solde en attente</p><p class="num">${nf(u.pending, 2)}<small>DGB</small></p></div>
-      <div><p class="label">Déjà payé</p><p class="num">${nf(u.paid, 2)}<small>DGB</small></p></div>
+      <div><p class="label">Solde en attente</p><p class="num">${nf(u.pending, 2)}<small>DGB</small></p><p class="sub">${eur(u.pending)}</p></div>
+      <div><p class="label">Déjà payé</p><p class="num">${nf(u.paid, 2)}<small>DGB</small></p><p class="sub">${eur(u.paid)}</p></div>
       <div><p class="label">Dernier paiement</p><p class="num" style="font-size:17px;white-space:normal">${ago(u.last_payment, now)}</p></div>
     </div>
     <div class="table-scroll"><table>
