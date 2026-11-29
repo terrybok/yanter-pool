@@ -63,6 +63,9 @@ services:
     depends_on: [miningcore]
     environment:
       MC_API: http://miningcore:4000
+      RPC_URL: http://node:14022
+      RPC_USER: ${RPC_USER}
+      RPC_PASSWORD: ${RPC_PASSWORD}
       POOL_ID: yanter
       DATA_DIR: /data
       STRATUM_HOST: ${DOMAIN:-}

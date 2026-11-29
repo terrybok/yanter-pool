@@ -56,7 +56,20 @@ function render(d) {
   $("stratum").textContent = `stratum+tcp://${cfg.stratum_host || location.hostname}:${cfg.stratum_port}`;
   const state = !d.online ? "off" : d.syncing ? "sync" : "on";
   $("pill").className = `pill ${state}`;
-  $("pill-text").textContent = { off: "Pool hors ligne", sync: "Synchronisation de la blockchain…", on: "Pool en ligne" }[state];
+  const sync = d.sync;
+  const pct = sync ? sync.progress * 100 : null;
+  const pctText = pct == null ? "" : ` ${nf(pct, pct < 10 ? 2 : 1)} %`;
+  $("pill-text").textContent = { off: "Pool hors ligne", sync: `Synchronisation${pctText || "…"}`, on: "Pool en ligne" }[state];
+  const box = $("sync");
+  box.hidden = !(d.syncing && sync);
+  if (!box.hidden) {
+    $("sync-pct").textContent = pctText.trim();
+    $("sync-fill").style.width = `${Math.max(pct, 0.5)}%`;
+    $("sync-bar").setAttribute("aria-valuenow", pct.toFixed(1));
+    const day = sync.block_time ? new Date(sync.block_time * 1000).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : null;
+    $("sync-detail").textContent = `Bloc ${nf(sync.blocks)} sur ${nf(Math.max(sync.headers, sync.blocks))}` +
+      (day ? ` · blocs du ${day} en cours de vérification` : "") + ". Le minage démarrera automatiquement à 100 %.";
+  }
   $("updated").textContent = { off: "en attente de la pool", sync: "le nœud télécharge la blockchain, minage pas encore possible", on: "données en direct" }[state];
   if (!d.online) return;
 

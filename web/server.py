@@ -7,6 +7,7 @@ Internet) et la met en forme pour le site.
 
 Aucune dépendance : bibliothèque standard Python uniquement.
 """
+import base64
 import json
 import os
 import re
@@ -26,6 +27,9 @@ POOL_ID = os.environ.get("POOL_ID", "yanter")
 DATA_DIR = Path(os.environ.get("DATA_DIR", "/data"))
 PUBLIC_DIR = Path(__file__).parent / "public"
 PORT = int(os.environ.get("PORT", "8080"))
+RPC_URL = os.environ.get("RPC_URL", "")  # nœud DigiByte (facultatif) : avancement de la synchronisation
+RPC_USER = os.environ.get("RPC_USER", "")
+RPC_PASSWORD = os.environ.get("RPC_PASSWORD", "")
 
 HISTORY_FILE = DATA_DIR / "history.jsonl"
 SAMPLE_EVERY = 60  # secondes
@@ -85,7 +89,30 @@ def cached(key, ttl, fn):
     return value
 
 
+def node_sync():
+    """Avancement du téléchargement de la blockchain, lu sur le nœud (None si injoignable)."""
+    if not RPC_URL:
+        return None
+    try:
+        body = json.dumps({"id": "yanter", "method": "getblockchaininfo", "params": []}).encode()
+        req = urllib.request.Request(RPC_URL, data=body, headers={"Content-Type": "application/json"})
+        token = base64.b64encode(f"{RPC_USER}:{RPC_PASSWORD}".encode()).decode()
+        req.add_header("Authorization", "Basic " + token)
+        with urllib.request.urlopen(req, timeout=5) as r:
+            info = json.loads(r.read())["result"]
+        return {
+            "syncing": bool(info.get("initialblockdownload")),
+            "progress": min(1.0, float(info.get("verificationprogress") or 0)),
+            "blocks": info.get("blocks") or 0,
+            "headers": info.get("headers") or 0,
+            "block_time": info.get("mediantime"),
+        }
+    except Exception:
+        return None
+
+
 def build_summary():
+    sync = cached("sync", 15, node_sync)
     info = (mc("") or {}).get("pool")
     config = {
         "stratum_host": os.environ.get("STRATUM_HOST", ""),  # vide : le site affiche son propre nom d'hôte
@@ -93,7 +120,8 @@ def build_summary():
         "coin": "DGB",
     }
     if not info:
-        return {"now": int(time.time()), "online": False, "config": config, "pool": None,
+        return {"now": int(time.time()), "online": False, "syncing": bool(sync and sync["syncing"]),
+                "sync": sync, "config": config, "pool": None,
                 "network": None, "miners": [], "blocks": [], "payments": []}
 
     names = miner_names()
@@ -143,7 +171,8 @@ def build_summary():
         "online": True,
         # Tant que le nœud télécharge la blockchain, Miningcore ne démarre pas
         # la pool et ne connaît pas encore la difficulté du réseau.
-        "syncing": not difficulty,
+        "syncing": sync["syncing"] if sync else not difficulty,
+        "sync": sync,
         "config": config,
         "pool": {
             "hashrate": stats.get("poolHashrate") or 0,
