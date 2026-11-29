@@ -64,7 +64,7 @@ services:
       MC_API: http://miningcore:4000
       POOL_ID: yanter
       DATA_DIR: /data
-      STRATUM_HOST: ${DOMAIN}
+      STRATUM_HOST: ${DOMAIN:-}
       STRATUM_PORT: "3333"
       MINER_NAMES: ${MINER_NAMES:-}
     volumes:
@@ -76,7 +76,8 @@ services:
     restart: unless-stopped
     depends_on: [web]
     environment:
-      DOMAIN: ${DOMAIN}
+      # Sans nom de domaine : site en HTTP simple sur le port 80.
+      SITE_ADDRESS: ${DOMAIN:-:80}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./data/caddy:/data

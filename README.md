@@ -28,7 +28,8 @@ de la pool, sur le serveur. Celui qui administre le serveur en a la garde.
 
 - Un **serveur VPS** Ubuntu 24.04 : 2 cœurs, 8 Go de RAM, 100 Go de disque
   (la blockchain DigiByte pèse environ 40 Go). Un hébergement web mutualisé ne convient pas.
-- Un **nom de domaine** dont l'enregistrement A pointe vers l'IP du serveur.
+- Facultatif : un **nom de domaine** dont l'enregistrement A pointe vers l'IP du serveur
+  (site en HTTPS). Sans domaine, le site est servi en HTTP sur l'adresse IP.
 - Ports ouverts : `80` et `443` (site), `3333` (mineurs), `12024` (réseau DigiByte, facultatif).
 
 ## Installation
@@ -55,8 +56,9 @@ cp .env.example .env
 nano .env
 ```
 
-Remplissez `DOMAIN`, `RPC_PASSWORD` et `DB_PASSWORD` (deux mots de passe longs
-et aléatoires). Laissez `POOL_DGB_ADDRESS` vide. Puis lancez tout :
+Remplissez `RPC_PASSWORD` et `DB_PASSWORD` (deux mots de passe longs et
+aléatoires), et `DOMAIN` si vous avez un nom de domaine. Laissez
+`POOL_DGB_ADDRESS` vide. Puis lancez tout :
 
 ```bash
 docker compose up -d --build
@@ -92,7 +94,7 @@ Copiez ensuite `data/node/yanter-wallet-backup.dat` hors du serveur, en lieu sû
 
 | Champ | Valeur |
 |---|---|
-| Stratum URL | `votre-domaine` |
+| Stratum URL | `votre-domaine` ou l'adresse IP du serveur |
 | Port | `3333` |
 | Utilisateur | `votre_adresse_DGB.nom_de_la_machine` |
 | Mot de passe | `x` |

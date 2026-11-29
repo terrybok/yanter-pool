@@ -88,7 +88,7 @@ def cached(key, ttl, fn):
 def build_summary():
     info = (mc("") or {}).get("pool")
     config = {
-        "stratum_host": os.environ.get("STRATUM_HOST", "localhost"),
+        "stratum_host": os.environ.get("STRATUM_HOST", ""),  # vide : le site affiche son propre nom d'hôte
         "stratum_port": int(os.environ.get("STRATUM_PORT", "3333")),
         "coin": "DGB",
     }

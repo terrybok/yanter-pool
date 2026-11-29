@@ -53,7 +53,7 @@ function colorMap(addresses) {
 function render(d) {
   const cfg = d.config;
   const pool = d.pool || {};
-  $("stratum").textContent = `stratum+tcp://${cfg.stratum_host}:${cfg.stratum_port}`;
+  $("stratum").textContent = `stratum+tcp://${cfg.stratum_host || location.hostname}:${cfg.stratum_port}`;
   $("pill").className = `pill ${d.online ? "on" : "off"}`;
   $("pill-text").textContent = d.online ? "Pool en ligne" : "Pool hors ligne";
   $("updated").textContent = d.online ? "données en direct" : "en attente de la pool";
