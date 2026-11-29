@@ -15,9 +15,10 @@ function hashParts(v) {
 }
 const hashText = (v) => hashParts(v).join(" ");
 const hashHtml = (v) => { const [n, u] = hashParts(v); return `${n}<small>${u}</small>`; };
-const bch = (v) => `${nf(v || 0, 8)} BCH`;
-const strip = (a) => (a.includes(":") ? a.split(":")[1] : a);
-const shortAddr = (a) => { const s = strip(a); return s.length > 16 ? `${s.slice(0, 7)}…${s.slice(-6)}` : s; };
+const dgb = (v, d = 2) => `${nf(v || 0, d)} DGB`;
+const shortAddr = (a) => { const s = String(a || ""); return s.length > 16 ? `${s.slice(0, 7)}…${s.slice(-6)}` : s; };
+const who = (name, addr) => `${name ? `<span class="who">${esc(name)}</span>` : ""}<span class="addr">${esc(shortAddr(addr))}</span>`;
+const txLink = (link) => (/^https:\/\//.test(link || "") ? `<a href="${esc(link)}" target="_blank" rel="noopener">voir</a>` : "—");
 
 function duration(sec) {
   if (!isFinite(sec) || sec <= 0) return ["—", ""];
@@ -44,98 +45,93 @@ const dateText = (ts) => new Date(ts * 1000).toLocaleString("fr-FR", { day: "2-d
    pas quand le classement change). Au-delà de trois : gris « Autres ». */
 function colorMap(addresses) {
   const map = {};
-  [...new Set(addresses.map(strip))].sort().forEach((a, i) => { map[a] = SERIES[i] || "var(--s-other)"; });
+  [...new Set(addresses)].sort().forEach((a, i) => { map[a] = SERIES[i] || "var(--s-other)"; });
   return map;
 }
 
 /* ── rendu principal ── */
 function render(d) {
-  const st = d.status || {};
   const cfg = d.config;
+  const pool = d.pool || {};
   $("stratum").textContent = `stratum+tcp://${cfg.stratum_host}:${cfg.stratum_port}`;
-  $("fee").textContent = cfg.pool_fee > 0 ? `${nf(cfg.pool_fee, cfg.pool_fee % 1 ? 1 : 0)} %` : "0 % — tout est partagé";
-
   $("pill").className = `pill ${d.online ? "on" : "off"}`;
   $("pill-text").textContent = d.online ? "Pool en ligne" : "Pool hors ligne";
-  $("updated").textContent = st.lastupdate ? `mis à jour ${ago(st.lastupdate, d.now)}` : "en attente des premières données";
+  $("updated").textContent = d.online ? "données en direct" : "en attente de la pool";
+  if (!d.online) return;
 
-  $("t-hash").innerHTML = hashHtml(st.hashrate5m);
-  $("t-hash-sub").textContent = `moyenne 5 min · 24 h : ${hashText(st.hashrate1d)}`;
-  $("t-miners").innerHTML = `${nf(st.Users || 0)}<small>·</small> ${nf(st.Workers || 0)}`;
-  $("t-miners-sub").textContent = st.Idle ? `${st.Idle} machine(s) inactive(s)` : "toutes les machines minent";
+  $("fee").textContent = cfg.pool_fee > 0 ? `${nf(cfg.pool_fee, cfg.pool_fee % 1 ? 1 : 0)} %` : "0 % — tout est partagé";
+  $("minpay").textContent = cfg.min_payment != null ? dgb(cfg.min_payment, 0) : "—";
+  if (cfg.min_payment != null) $("pay-sub").textContent = `Versement automatique dès ${dgb(cfg.min_payment, 0)} de solde.`;
 
-  const net = d.network;
-  const rate = st.hashrate1hr || st.hashrate5m || 0;
-  if (net && net.difficulty && rate > 0) {
-    const [n, u] = duration((net.difficulty * 2 ** 32) / rate);
+  $("t-hash").innerHTML = hashHtml(pool.hashrate);
+  const net = d.network || {};
+  $("t-hash-sub").textContent = net.hashrate ? `réseau SHA-256 : ${hashText(net.hashrate)}` : " ";
+  $("t-miners").textContent = nf(pool.miners || 0);
+  $("t-miners-sub").textContent = pool.block_reward ? `récompense par bloc : ${dgb(pool.block_reward, 0)}` : " ";
+
+  if (net.difficulty && pool.hashrate > 0) {
+    const [n, u] = duration((net.difficulty * 2 ** 32) / pool.hashrate);
     $("t-ttf").innerHTML = `${n}<small>${u}</small>`;
-    $("t-ttf-sub").textContent = `réseau : ${hashText(net.hashrate)}`;
+    $("t-ttf-sub").textContent = "estimation statistique";
   } else {
     $("t-ttf").textContent = "—";
-    $("t-ttf-sub").textContent = net ? "aucun mineur actif" : "nœud BCH injoignable";
+    $("t-ttf-sub").textContent = "aucun mineur actif";
   }
 
-  const confirmed = d.blocks.filter((b) => b.status !== "orphaned");
-  $("t-blocks").textContent = nf(confirmed.length);
-  $("t-blocks-sub").textContent = confirmed.length ? `dernier : ${ago(confirmed[0].time, d.now)}` : "aucun pour l'instant";
+  $("t-blocks").textContent = nf(pool.total_blocks || 0);
+  $("t-blocks-sub").textContent = pool.last_block ? `dernier : ${ago(pool.last_block, d.now)}` : "aucun pour l'instant";
 
   renderMiners(d);
   renderBlocks(d);
+  renderPayments(d);
 }
 
 function renderMiners(d) {
   const miners = d.miners;
   const colors = colorMap(miners.map((m) => m.address));
-  const payouts = (d.work && d.work.payouts) || {};
-  const byAddr = {};
-  for (const [addr, amount] of Object.entries(payouts)) byAddr[strip(addr)] = (byAddr[strip(addr)] || 0) + amount;
-  const amountOf = (m) => byAddr[strip(m.address)] ?? m.estimated ?? 0;
-  const known = miners.reduce((s, m) => s + amountOf(m), 0);
-  const total = Math.max(known, Object.values(byAddr).reduce((s, v) => s + v, 0));
+  const total = miners.reduce((s, m) => s + m.hashrate, 0);
 
   const split = $("split");
   if (total > 0) {
-    const segs = miners.filter((m) => amountOf(m) > 0).map((m) =>
-      `<span style="flex:${amountOf(m)};background:${colors[strip(m.address)]}" title="${esc(m.name || shortAddr(m.address))} : ${nf((amountOf(m) / total) * 100, 1)} %"></span>`);
-    if (total - known > total * 0.001) segs.push(`<span style="flex:${total - known};background:var(--s-other)" title="Autres : ${nf(((total - known) / total) * 100, 1)} %"></span>`);
     split.className = "split";
-    split.innerHTML = segs.join("");
+    split.innerHTML = miners.filter((m) => m.hashrate > 0).map((m) =>
+      `<span style="flex:${m.hashrate};background:${colors[m.address]}" title="${esc(m.name || shortAddr(m.address))} : ${nf((m.hashrate / total) * 100, 1)} %"></span>`).join("");
   } else {
     split.className = "split none";
     split.innerHTML = "";
   }
-  if (d.work && d.work.reward) $("split-sub").textContent = `Si un bloc était trouvé maintenant (récompense : ${nf(d.work.reward, 4)} BCH), voici ce que chacun recevrait.`;
 
-  $("miners-body").innerHTML = miners.length ? miners.map((m) => {
-    const amount = amountOf(m);
-    const idle = d.now - m.lastshare > 600;
-    return `<tr>
-      <td><i class="sw" style="background:${colors[strip(m.address)]}"></i>${m.name ? `<span class="who">${esc(m.name)}</span>` : ""}<span class="addr">${esc(shortAddr(m.address))}</span>${idle ? ' <span class="tag idle">inactif</span>' : ""}</td>
-      <td class="r">${nf(m.workers)}</td>
-      <td class="r">${hashText(m.hashrate5m)}</td>
-      <td class="r">${hashText(m.hashrate1hr)}</td>
-      <td class="r">${hashText(m.hashrate1d)}</td>
-      <td class="r">${total > 0 ? nf((amount / total) * 100, 1) + " %" : "—"}</td>
-      <td class="r">${bch(amount)}</td>
-    </tr>`;
-  }).join("") : '<tr><td colspan="7" class="empty">Aucun mineur connecté pour l\'instant.</td></tr>';
+  $("miners-body").innerHTML = miners.length ? miners.map((m) => `<tr>
+      <td><i class="sw" style="background:${colors[m.address]}"></i>${who(m.name, m.address)}</td>
+      <td class="r">${hashText(m.hashrate)}</td>
+      <td class="r">${total > 0 ? nf((m.hashrate / total) * 100, 1) + " %" : "—"}</td>
+      <td class="r">${dgb(m.pending)}</td>
+      <td class="r">${dgb(m.paid)}</td>
+    </tr>`).join("") : '<tr><td colspan="5" class="empty">Aucun mineur connecté pour l\'instant.</td></tr>';
 }
 
 function renderBlocks(d) {
   if (!d.blocks.length) return;
-  const label = { confirmed: "Confirmé", unconfirmed: "En attente", orphaned: "Orphelin" };
+  const label = { confirmed: "Confirmé", pending: "En attente", orphaned: "Orphelin" };
+  const cls = { confirmed: "confirmed", pending: "unconfirmed", orphaned: "orphaned" };
   $("blocks-body").innerHTML = d.blocks.map((b) => `<tr>
     <td><b>${nf(b.height)}</b></td>
-    <td>${b.time ? dateText(b.time) : esc(b.date || "—")}</td>
-    <td><span class="tag ${b.status}">${label[b.status]}</span></td>
-    <td><span class="addr">${esc(b.solvedby ? shortWorker(b.solvedby) : "—")}</span></td>
-    <td class="r">${b.effort != null ? nf(b.effort, 1) + " %" : "—"}</td>
-    <td class="r">${b.reward != null ? nf(b.reward, 4) + " BCH" : "—"}</td>
+    <td>${b.time ? dateText(b.time) : "—"}</td>
+    <td><span class="tag ${cls[b.status] || "idle"}">${label[b.status] || esc(b.status)}${b.status === "pending" && b.progress > 0 ? ` ${nf(b.progress * 100)} %` : ""}</span></td>
+    <td>${who(b.miner_name, b.miner)}</td>
+    <td class="r">${b.effort != null ? nf(b.effort * 100) + " %" : "—"}</td>
+    <td class="r">${b.reward ? dgb(b.reward) : "—"}</td>
   </tr>`).join("");
 }
-function shortWorker(w) {
-  const m = w.match(/^([^._]+)([._].*)?$/);
-  return m ? shortAddr(m[1]) + (m[2] || "") : w;
+
+function renderPayments(d) {
+  if (!d.payments.length) return;
+  $("payments-body").innerHTML = d.payments.map((p) => `<tr>
+    <td>${p.time ? dateText(p.time) : "—"}</td>
+    <td>${who(p.name, p.address)}</td>
+    <td class="r">${dgb(p.amount)}</td>
+    <td class="r">${txLink(p.link)}</td>
+  </tr>`).join("");
 }
 
 /* ── graphique (SVG, sans bibliothèque) ── */
@@ -218,30 +214,30 @@ async function lookup(addr) {
   addr = addr.trim();
   if (!addr) return;
   try { localStorage.setItem("yanter-addr", addr); } catch { /* stockage indisponible */ }
-  const res = await fetch(`/api/user/${encodeURIComponent(addr)}`).catch(() => null);
+  const res = await fetch(`/api/miner/${encodeURIComponent(addr)}`).catch(() => null);
   if (!res || !res.ok) {
-    out.innerHTML = `<p class="note err">Aucun mineur trouvé pour cette adresse. Elle apparaît quelques minutes après la première connexion d'une machine.</p>`;
+    out.innerHTML = `<p class="note err">Aucun mineur trouvé pour cette adresse. Elle apparaît une dizaine de minutes après la première connexion d'une machine.</p>`;
     return;
   }
   const u = await res.json();
   const now = Date.now() / 1000;
   out.innerHTML = `
     <div class="mini">
-      <div><p class="label">Taux de hash (1 h)</p><p class="num">${hashHtml(u.hashrate1hr)}</p></div>
-      <div><p class="label">Taux de hash (24 h)</p><p class="num">${hashHtml(u.hashrate1d)}</p></div>
-      <div><p class="label">Part du prochain bloc</p><p class="num">${nf(u.estimated, 6)}<small>BCH</small></p></div>
-      <div><p class="label">Dernière part</p><p class="num" style="font-size:17px;white-space:normal">${ago(u.lastshare, now)}</p></div>
+      <div><p class="label">Taux de hash</p><p class="num">${hashHtml(u.hashrate)}</p></div>
+      <div><p class="label">Solde en attente</p><p class="num">${nf(u.pending, 2)}<small>DGB</small></p></div>
+      <div><p class="label">Déjà payé</p><p class="num">${nf(u.paid, 2)}<small>DGB</small></p></div>
+      <div><p class="label">Dernier paiement</p><p class="num" style="font-size:17px;white-space:normal">${ago(u.last_payment, now)}</p></div>
     </div>
     <div class="table-scroll"><table>
-      <thead><tr><th>Machine</th><th>État</th><th class="r">5 min</th><th class="r">1 h</th><th class="r">24 h</th><th class="r">Meilleure part</th></tr></thead>
-      <tbody>${u.workers.map((w) => {
-        const live = now - w.lastshare < 600;
-        const name = w.name.includes(".") || w.name.includes("_") ? w.name.replace(/^[^._]+[._]/, "") : "(sans nom)";
-        return `<tr><td><b>${esc(name)}</b></td><td><span class="tag ${live ? "confirmed" : "idle"}">${live ? "En ligne" : "Inactive"}</span></td>
-          <td class="r">${hashText(w.hashrate5m)}</td><td class="r">${hashText(w.hashrate1hr)}</td><td class="r">${hashText(w.hashrate1d)}</td><td class="r">${nf(w.bestshare)}</td></tr>`;
-      }).join("") || '<tr><td colspan="6" class="empty">Aucune machine enregistrée.</td></tr>'}</tbody>
+      <thead><tr><th>Machine</th><th>État</th><th class="r">Taux de hash</th></tr></thead>
+      <tbody>${u.workers.map((w) => `<tr><td><b>${esc(w.name)}</b></td>
+          <td><span class="tag ${w.hashrate > 0 ? "confirmed" : "idle"}">${w.hashrate > 0 ? "En ligne" : "Inactive"}</span></td>
+          <td class="r">${hashText(w.hashrate)}</td></tr>`).join("") || '<tr><td colspan="3" class="empty">Aucune machine en ligne en ce moment.</td></tr>'}</tbody>
     </table></div>
-    ${u.accumulated > 0 ? `<p class="note">${bch(u.accumulated)} mis de côté sur des blocs précédents, ajoutés à votre prochain paiement.</p>` : ""}`;
+    ${u.payments.length ? `<p class="note">Vos derniers paiements</p><div class="table-scroll"><table>
+      <thead><tr><th>Date</th><th class="r">Montant</th><th class="r">Transaction</th></tr></thead>
+      <tbody>${u.payments.map((p) => `<tr><td>${p.time ? dateText(p.time) : "—"}</td><td class="r">${dgb(p.amount)}</td><td class="r">${txLink(p.link)}</td></tr>`).join("")}</tbody>
+    </table></div>` : ""}`;
 }
 $("lookup").addEventListener("submit", (e) => { e.preventDefault(); lookup($("addr").value); });
 

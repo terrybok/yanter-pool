@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YANTER — Pool de minage Bitcoin Cash</title>
-<meta name="description" content="YANTER, pool de minage Bitcoin Cash entre amis. Gains partagés au prorata du taux de hash (SPLNS), payés directement dans chaque bloc.">
+<title>YANTER — Pool de minage DigiByte</title>
+<meta name="description" content="YANTER, pool de minage DigiByte (SHA-256) entre amis. Gains partagés au prorata du taux de hash (PPLNS).">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e1013'/%3E%3Cpath d='M9 8l7 9 7-9M16 17v8' stroke='%23c8f04a' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -21,6 +21,7 @@
       <a href="#mineurs">Mineurs</a>
       <a href="#mon-mineur">Mon mineur</a>
       <a href="#blocs">Blocs</a>
+      <a href="#paiements">Paiements</a>
       <a href="#connexion">Se connecter</a>
     </nav>
     <span class="pill" id="pill"><i></i><b id="pill-text">Connexion…</b></span>
@@ -31,9 +32,9 @@
 
   <section class="hero">
     <div>
-      <p class="eyebrow">Bitcoin Cash · SHA-256 · SPLNS</p>
+      <p class="eyebrow">DigiByte · SHA-256 · PPLNS</p>
       <h1>On mine ensemble,<br>on partage au hash près.</h1>
-      <p class="lead">YANTER est une pool privée. Quand un bloc tombe, la récompense est répartie selon le travail fourni par chacun et payée <strong>directement dans le bloc</strong>, sur votre adresse BCH. Personne ne garde l'argent des autres.</p>
+      <p class="lead">YANTER est une pool privée. Quand un bloc tombe, la récompense est répartie <strong>selon le travail fourni par chacun</strong>, puis versée automatiquement sur votre adresse DGB.</p>
     </div>
     <div class="card connect">
       <p class="label">Adresse de la pool</p>
@@ -42,17 +43,18 @@
         <button type="button" id="copy-btn" data-copy="stratum">Copier</button>
       </div>
       <dl class="kv">
-        <div><dt>Utilisateur</dt><dd><code>votre_adresse_BCH.nom_machine</code></dd></div>
+        <div><dt>Utilisateur</dt><dd><code>votre_adresse_DGB.nom_machine</code></dd></div>
         <div><dt>Mot de passe</dt><dd><code>x</code></dd></div>
         <div><dt>Frais de pool</dt><dd id="fee">—</dd></div>
+        <div><dt>Paiement dès</dt><dd id="minpay">—</dd></div>
       </dl>
     </div>
   </section>
 
   <section id="stats" aria-label="Chiffres de la pool">
     <div class="tiles">
-      <div class="tile"><p class="label">Taux de hash de la pool</p><p class="num" id="t-hash">—</p><p class="sub" id="t-hash-sub">moyenne 5 min</p></div>
-      <div class="tile"><p class="label">Mineurs · machines</p><p class="num" id="t-miners">—</p><p class="sub" id="t-miners-sub">&nbsp;</p></div>
+      <div class="tile"><p class="label">Taux de hash de la pool</p><p class="num" id="t-hash">—</p><p class="sub" id="t-hash-sub">&nbsp;</p></div>
+      <div class="tile"><p class="label">Mineurs connectés</p><p class="num" id="t-miners">—</p><p class="sub" id="t-miners-sub">&nbsp;</p></div>
       <div class="tile"><p class="label">Temps moyen pour un bloc</p><p class="num" id="t-ttf">—</p><p class="sub" id="t-ttf-sub">estimation statistique</p></div>
       <div class="tile"><p class="label">Blocs trouvés</p><p class="num" id="t-blocks">—</p><p class="sub" id="t-blocks-sub">&nbsp;</p></div>
     </div>
@@ -61,7 +63,7 @@
       <div class="card-head">
         <div>
           <h2>Taux de hash de la pool</h2>
-          <p class="muted" id="chart-sub">Moyenne glissante 5 minutes</p>
+          <p class="muted" id="chart-sub">Relevé chaque minute</p>
         </div>
         <div class="seg" role="group" aria-label="Période">
           <button type="button" data-range="24h" class="on">24 h</button>
@@ -75,15 +77,15 @@
   <section id="mineurs" class="card">
     <div class="card-head">
       <div>
-        <h2>Partage du prochain bloc</h2>
-        <p class="muted" id="split-sub">Si un bloc était trouvé maintenant, voici ce que chacun recevrait.</p>
+        <h2>Qui mine quoi</h2>
+        <p class="muted">Les gains suivent la part de chacun dans le travail fourni (moyenne sur 24 h).</p>
       </div>
     </div>
-    <div class="split" id="split" role="img" aria-label="Répartition du prochain bloc entre les mineurs"></div>
+    <div class="split" id="split" role="img" aria-label="Part de chaque mineur dans le taux de hash"></div>
     <div class="table-scroll">
       <table>
-        <thead><tr><th>Mineur</th><th class="r">Machines</th><th class="r">5 min</th><th class="r">1 h</th><th class="r">24 h</th><th class="r">Part</th><th class="r">Gain estimé</th></tr></thead>
-        <tbody id="miners-body"><tr><td colspan="7" class="empty">Aucun mineur connecté pour l'instant.</td></tr></tbody>
+        <thead><tr><th>Mineur</th><th class="r">Taux de hash</th><th class="r">Part</th><th class="r">Solde en attente</th><th class="r">Déjà payé</th></tr></thead>
+        <tbody id="miners-body"><tr><td colspan="5" class="empty">Aucun mineur connecté pour l'instant.</td></tr></tbody>
       </table>
     </div>
   </section>
@@ -91,10 +93,10 @@
   <section id="mon-mineur" class="card">
     <div class="card-head"><div>
       <h2>Mon mineur</h2>
-      <p class="muted">Entrez votre adresse BCH pour voir vos machines.</p>
+      <p class="muted">Entrez votre adresse DGB pour voir vos machines, votre solde et vos paiements.</p>
     </div></div>
     <form id="lookup" class="lookup">
-      <input id="addr" type="text" inputmode="latin" autocomplete="off" spellcheck="false" placeholder="bitcoincash:q…" aria-label="Adresse BCH">
+      <input id="addr" type="text" inputmode="latin" autocomplete="off" spellcheck="false" placeholder="D… ou dgb1…" aria-label="Adresse DGB">
       <button type="submit">Afficher</button>
     </form>
     <div id="user-out"></div>
@@ -103,12 +105,25 @@
   <section id="blocs" class="card">
     <div class="card-head"><div>
       <h2>Blocs trouvés</h2>
-      <p class="muted">Chaque bloc paie tout le monde en une seule transaction.</p>
+      <p class="muted">Un bloc est partagé entre les mineurs une fois confirmé par le réseau.</p>
     </div></div>
     <div class="table-scroll">
       <table>
         <thead><tr><th>Hauteur</th><th>Date</th><th>État</th><th>Trouvé par</th><th class="r">Effort</th><th class="r">Récompense</th></tr></thead>
-        <tbody id="blocks-body"><tr><td colspan="6" class="empty">Pas encore de bloc. Patience : ça se compte en semaines ou en mois selon notre puissance.</td></tr></tbody>
+        <tbody id="blocks-body"><tr><td colspan="6" class="empty">Pas encore de bloc. Avec nos machines, comptez quelques jours entre deux blocs en moyenne.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="paiements" class="card">
+    <div class="card-head"><div>
+      <h2>Derniers paiements</h2>
+      <p class="muted" id="pay-sub">Versements automatiques de la pool vers les mineurs.</p>
+    </div></div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Date</th><th>Mineur</th><th class="r">Montant</th><th class="r">Transaction</th></tr></thead>
+        <tbody id="payments-body"><tr><td colspan="4" class="empty">Aucun paiement pour l'instant.</td></tr></tbody>
       </table>
     </div>
   </section>
@@ -117,25 +132,25 @@
     <div class="card">
       <h2>Se connecter en 3 étapes</h2>
       <ol class="steps">
-        <li><b>Une adresse BCH à vous.</b> Créez-la dans un portefeuille dont vous détenez les clés (Electron Cash, par exemple). Évitez une adresse de dépôt d'une plateforme d'échange.</li>
-        <li><b>Réglez votre machine.</b> Dans l'interface de l'ASIC, renseignez l'adresse de la pool ci-dessus, votre adresse BCH comme utilisateur suivie d'un point et d'un nom de machine (<code>qz…xyz.salon</code>), et <code>x</code> en mot de passe.</li>
-        <li><b>Vérifiez ici.</b> Après quelques minutes, votre adresse apparaît dans le tableau des mineurs.</li>
+        <li><b>Une adresse DGB à vous.</b> Créez-la dans un portefeuille dont vous détenez les clés (DigiByte Core ou le portefeuille mobile officiel, par exemple). Évitez une adresse de dépôt d'une plateforme d'échange.</li>
+        <li><b>Réglez votre machine.</b> Dans l'interface de l'ASIC, renseignez l'adresse de la pool ci-dessus, votre adresse DGB comme utilisateur suivie d'un point et d'un nom de machine (<code>D8k…xyz.salon</code>), et <code>x</code> en mot de passe.</li>
+        <li><b>Vérifiez ici.</b> Après une dizaine de minutes, votre adresse apparaît dans le tableau des mineurs.</li>
       </ol>
     </div>
     <div class="card">
       <h2>Comment sont partagés les gains ?</h2>
-      <details open><summary>Le principe (SPLNS)</summary><p>La pool garde en mémoire les dernières parts de travail envoyées par tout le monde. Quand un bloc est trouvé, sa récompense est divisée au prorata de ces parts : deux fois plus de hash, deux fois plus de BCH.</p></details>
-      <details><summary>Quand suis-je payé ?</summary><p>Uniquement quand la pool trouve un bloc. Le paiement est inscrit dans le bloc lui-même ; il devient dépensable après 100 confirmations (environ 17 heures).</p></details>
-      <details><summary>Et si ma machine s'arrête ?</summary><p>Votre part diminue progressivement au fil des nouvelles parts des autres, elle ne tombe pas à zéro d'un coup. Miner de façon régulière est ce qui rapporte le plus.</p></details>
-      <details><summary>Ma part est trop petite pour être payée</summary><p>Les montants inférieurs au minimum du réseau sont mis de côté et ajoutés à votre part du bloc suivant.</p></details>
+      <details open><summary>Le principe (PPLNS)</summary><p>La pool garde en mémoire les dernières parts de travail envoyées par tout le monde. Quand un bloc est trouvé, sa récompense est divisée au prorata de ces parts : deux fois plus de hash, deux fois plus de DGB.</p></details>
+      <details><summary>Quand suis-je payé ?</summary><p>Quand un bloc trouvé est confirmé par le réseau, votre part est ajoutée à votre solde. Dès que ce solde atteint le minimum de paiement, la pool vous l'envoie automatiquement.</p></details>
+      <details><summary>Et si ma machine s'arrête ?</summary><p>Vos parts déjà envoyées comptent encore pour les prochains blocs, puis sortent peu à peu de la fenêtre de calcul. Miner de façon régulière est ce qui rapporte le plus.</p></details>
+      <details><summary>Où sont les DGB en attendant ?</summary><p>Sur le portefeuille de la pool, hébergé sur notre serveur. C'est la différence avec une pool qui paie directement dans le bloc : la confiance entre nous fait partie du jeu.</p></details>
     </div>
   </section>
 
 </main>
 
 <footer class="wrap foot">
-  <span>YANTER · pool privée Bitcoin Cash</span>
-  <span>Moteur : <a href="https://github.com/cculianu/asicseer-pool" rel="noopener">asicseer-pool</a> (GPLv3) · <span id="updated">—</span></span>
+  <span>YANTER · pool privée DigiByte</span>
+  <span>Moteur : <a href="https://github.com/blackmennewstyle/miningcore" rel="noopener">Miningcore</a> · <span id="updated">—</span></span>
 </footer>
 
 <script src="app.js"></script>

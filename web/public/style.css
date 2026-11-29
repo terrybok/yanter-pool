@@ -173,3 +173,6 @@ details p { color: var(--ink-2); font-size: 14.5px; margin: 8px 0 0; }
   .card-head { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+td a, .note a { color: var(--accent); text-decoration: none; }
+td a:hover { text-decoration: underline; }
