@@ -1,4 +1,6 @@
-# YANTER — pool de minage DigiByte
+# GEOTERYAN — pool de minage DigiByte
+
+GEO + TER + YAN : la pool de Geoffroy, Terry et Yann.
 
 Pool privée pour miner du DGB (algorithme SHA-256) entre amis, gains partagés
 au prorata du taux de hash. Pensée pour de petites machines type NerdQaxe++.
@@ -8,7 +10,7 @@ au prorata du taux de hash. Pensée pour de petites machines type NerdQaxe++.
 | `node` | Nœud DigiByte Core. Télécharge la blockchain, fournit les blocs à miner, détient le portefeuille de la pool. |
 | `db` | Base PostgreSQL : parts, soldes, blocs, paiements. |
 | `miningcore` | Moteur de pool [Miningcore](https://github.com/blackmennewstyle/miningcore) (licence MIT), partage PPLNS. |
-| `web` | Le site YANTER : tableau de bord, mineurs, soldes, blocs, paiements, guide de connexion. |
+| `web` | Le site GEOTERYAN : tableau de bord, mineurs, soldes, blocs, paiements, guide de connexion. |
 | `caddy` | HTTPS automatique devant le site. |
 
 La version Bitcoin Cash d'origine (asicseer-pool, SPLNS) est conservée dans la branche `bch`.
@@ -80,7 +82,8 @@ docker compose logs --tail 40 miningcore
 
 ## Sauvegarder le portefeuille (à faire tout de suite)
 
-Au premier démarrage, le nœud crée un portefeuille `yanter` et l'adresse de la
+Au premier démarrage, le nœud crée un portefeuille `yanter` (nom technique hérité
+du premier nom de la pool, à ne pas changer) et l'adresse de la
 pool (visible dans `data/shared/pool-address`). Ce portefeuille reçoit les
 récompenses avant redistribution. **S'il est perdu, les DGB en attente le sont aussi.**
 
@@ -125,7 +128,7 @@ Après une modification : `docker compose up -d`.
 ## Ce qui a été vérifié, et ce qui ne l'a pas été
 
 Vérifié : Miningcore contient bien la monnaie `digibyte-sha256` et un exemple
-de configuration dont celle de YANTER est tirée ; le schéma de base de données
+de configuration dont celle de GEOTERYAN est tirée ; le schéma de base de données
 se charge dans PostgreSQL 16 ; le site et son API fonctionnent contre une
 fausse API reproduisant les réponses de Miningcore ; l'archive DigiByte Core
 indiquée dans `node/Dockerfile` existe.

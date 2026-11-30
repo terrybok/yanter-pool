@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""YANTER — site web de la pool DigiByte.
+"""GEOTERYAN — site web de la pool DigiByte.
 
 Sert les pages du dossier public/ et une petite API en lecture seule qui
 interroge l'API interne de Miningcore (jamais exposée directement sur
@@ -390,5 +390,5 @@ if __name__ == "__main__":
     load_history()
     threading.Thread(target=sampler, daemon=True).start()
     server = ThreadingHTTPServer(("0.0.0.0", PORT), partial(Handler, directory=str(PUBLIC_DIR)))
-    print(f"YANTER web sur le port {PORT} — API Miningcore : {MC_API} (pool « {POOL_ID} »)")
+    print(f"GEOTERYAN web sur le port {PORT} — API Miningcore : {MC_API} (pool « {POOL_ID} »)")
     server.serve_forever()

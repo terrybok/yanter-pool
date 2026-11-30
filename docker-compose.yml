@@ -1,3 +1,5 @@
+# Nom technique du projet : il reste « yanter » pour ne pas recréer
+# les conteneurs ni perdre le portefeuille et la base existants.
 name: yanter
 
 services:
@@ -59,7 +61,7 @@ services:
     ports:
       - "3333:3333" # stratum : c'est ici que les mineurs se connectent
 
-  # Site web YANTER (lit l'API interne de Miningcore, en lecture seule).
+  # Site web GEOTERYAN (lit l'API interne de Miningcore, en lecture seule).
   web:
     build: ./web
     restart: unless-stopped
