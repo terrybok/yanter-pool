@@ -6,10 +6,13 @@ services:
   node:
     build: ./node
     restart: unless-stopped
+    # Laisse au nœud le temps d'écrire son cache sur le disque avant de
+    # l'arrêter : sinon le travail non enregistré est perdu.
+    stop_grace_period: 10m
     environment:
       RPC_USER: ${RPC_USER}
       RPC_PASSWORD: ${RPC_PASSWORD}
-      DBCACHE: ${DBCACHE:-3000}
+      DBCACHE: ${DBCACHE:-1500}
     volumes:
       - ./data/node:/data
       - ./data/shared:/shared
