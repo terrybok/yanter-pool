@@ -59,6 +59,33 @@ let price = null; // cours du DGB en euros (null si indisponible)
 const eur = (amount) => (price && amount > 0 ? `≈ ${nf(amount * price, 2)} €` : "");
 const eurSmall = (amount) => (eur(amount) ? ` <span class="eur">${eur(amount)}</span>` : "");
 
+/* ── compte à rebours avant le top départ ── */
+let startAt = null; // horodatage (horloge de cet appareil) de la fin estimée
+function updateCountdown(d) {
+  const eta = d.sync && d.sync.eta;
+  startAt = eta != null ? Date.now() / 1000 + eta : null;
+  tickCountdown();
+}
+function tickCountdown() {
+  const box = $("countdown");
+  if (!box || $("sync").hidden) return;
+  if (startAt == null) {
+    box.dataset.step = "0";
+    $("cd-stage").textContent = "Calcul du temps restant…";
+    $("cd-time").textContent = "";
+    $("cd-clock").textContent = "quelques minutes de mesure sont nécessaires";
+    return;
+  }
+  const left = Math.max(0, Math.round(startAt - Date.now() / 1000));
+  const h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60), s = left % 60;
+  const step = left > 3600 ? 1 : left > 600 ? 2 : 3;
+  box.dataset.step = String(step);
+  $("cd-stage").textContent = left === 0 ? "Partez ! Encore quelques instants…" : ["", "À vos marques…", "Prêts…", "Partez dans quelques minutes !"][step];
+  $("cd-time").textContent = left === 0 ? "" : h ? `≈ ${h} h ${String(m).padStart(2, "0")} min` : `≈ ${m} min ${String(s).padStart(2, "0")} s`;
+  $("cd-clock").textContent = left === 0 ? "" : `top départ vers ${new Date(startAt * 1000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
+}
+setInterval(tickCountdown, 1000);
+
 /* ── rendu principal ── */
 function render(d) {
   const cfg = d.config;
@@ -82,6 +109,7 @@ function render(d) {
     $("sync-detail").textContent = `Bloc ${nf(sync.blocks)} sur ${nf(Math.max(sync.headers, sync.blocks))}` +
       (day ? ` · blocs du ${day} en cours de vérification` : "") + ". Le minage démarrera automatiquement à 100 %.";
   }
+  updateCountdown(d);
   $("updated").textContent = { off: "en attente de la pool", sync: "le nœud télécharge la blockchain, minage pas encore possible", on: "données en direct" }[state];
   if (!d.online) return;
 

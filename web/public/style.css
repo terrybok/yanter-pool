@@ -56,6 +56,17 @@ code { font-family: var(--mono); font-size: .92em; }
 .sync-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
 .sync-head .num { font-size: 22px; }
 .bar { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin: 12px 0 10px; }
+.countdown { display: flex; align-items: center; gap: 16px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.lights { display: flex; gap: 6px; padding: 7px 9px; background: var(--bg); border: 1px solid var(--line); border-radius: 99px; flex: none; }
+.lights i { width: 12px; height: 12px; border-radius: 50%; background: var(--surface-2); transition: background .4s, box-shadow .4s; }
+.countdown[data-step="1"] .lights i:nth-child(1),
+.countdown[data-step="2"] .lights i:nth-child(-n+2) { background: var(--bad); box-shadow: 0 0 8px rgba(235, 98, 99, .6); }
+.countdown[data-step="2"] .lights i:nth-child(2) { background: var(--warn); box-shadow: 0 0 8px rgba(224, 165, 38, .6); }
+.countdown[data-step="3"] .lights i { background: var(--good); box-shadow: 0 0 8px rgba(83, 197, 86, .6); }
+.cd-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; min-width: 0; }
+.cd-stage { font-weight: 650; }
+.cd-time b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.cd-time small { color: var(--ink-2); font-size: 13px; }
 .bar i { display: block; height: 100%; width: 0; background: var(--warn); border-radius: 99px; transition: width .6s ease; }
 
 /* ── héros ── */

@@ -111,6 +111,32 @@ def node_sync():
         return None
 
 
+# Relevés d'avancement de la synchronisation (un par minute) pour estimer le temps restant.
+sync_samples = deque(maxlen=180)
+ETA_WINDOW = 45 * 60   # on mesure la vitesse sur les 45 dernières minutes…
+ETA_MIN_SPAN = 8 * 60  # …dès qu'on dispose d'au moins 8 minutes de relevés
+
+
+def record_sync(sync):
+    if sync and sync["syncing"]:
+        sync_samples.append((time.time(), sync["progress"]))
+    elif sync:
+        sync_samples.clear()
+
+
+def sync_eta():
+    """Secondes restantes estimées avant la fin de la synchronisation (None si inconnu)."""
+    if len(sync_samples) < 2:
+        return None
+    t1, p1 = sync_samples[-1]
+    older = [s for s in sync_samples if t1 - s[0] <= ETA_WINDOW]
+    t0, p0 = older[0]
+    if t1 - t0 < ETA_MIN_SPAN or p1 <= p0:
+        return None
+    rate = (p1 - p0) / (t1 - t0)
+    return max(0, int((1 - p1) / rate))
+
+
 PRICE_URL = os.environ.get("PRICE_URL", "https://api.coingecko.com/api/v3/simple/price?ids=digibyte&vs_currencies=eur")
 _last_price = {"v": None}
 
@@ -130,6 +156,8 @@ def dgb_price():
 
 def build_summary():
     sync = cached("sync", 15, node_sync)
+    if sync and sync["syncing"]:
+        sync = dict(sync, eta=sync_eta())
     info = (mc("") or {}).get("pool")
     config = {
         "stratum_host": os.environ.get("STRATUM_HOST", ""),  # vide : le site affiche son propre nom d'hôte
@@ -280,6 +308,10 @@ def load_history():
 def sampler():
     last_compact = time.time()
     while True:
+        try:
+            record_sync(node_sync())
+        except Exception as e:
+            print("sync:", e)
         try:
             info = (mc("") or {}).get("pool")
             if info:
