@@ -1,6 +1,6 @@
-# GEOTERYAN — pool de minage DigiByte
+# GTY POOL — pool de minage DigiByte
 
-GEO + TER + YAN : la pool de Geoffroy, Terry et Yann.
+G, T, Y : la pool de Geoffroy, Terry et Yann.
 
 Pool privée pour miner du DGB (algorithme SHA-256) entre amis, gains partagés
 au prorata du taux de hash. Pensée pour de petites machines type NerdQaxe++.
@@ -10,7 +10,7 @@ au prorata du taux de hash. Pensée pour de petites machines type NerdQaxe++.
 | `node` | Nœud DigiByte Core. Télécharge la blockchain, fournit les blocs à miner, détient le portefeuille de la pool. |
 | `db` | Base PostgreSQL : parts, soldes, blocs, paiements. |
 | `miningcore` | Moteur de pool [Miningcore](https://github.com/blackmennewstyle/miningcore) (licence MIT), partage PPLNS. |
-| `web` | Le site GEOTERYAN : tableau de bord, mineurs, soldes, blocs, paiements, guide de connexion. |
+| `web` | Le site GTY POOL : tableau de bord, mineurs, soldes, blocs, paiements, guide de connexion. |
 | `caddy` | HTTPS automatique devant le site. |
 
 La version Bitcoin Cash d'origine (asicseer-pool, SPLNS) est conservée dans la branche `bch`.
@@ -128,7 +128,7 @@ Après une modification : `docker compose up -d`.
 ## Ce qui a été vérifié, et ce qui ne l'a pas été
 
 Vérifié : Miningcore contient bien la monnaie `digibyte-sha256` et un exemple
-de configuration dont celle de GEOTERYAN est tirée ; le schéma de base de données
+de configuration dont celle de GTY POOL est tirée ; le schéma de base de données
 se charge dans PostgreSQL 16 ; le site et son API fonctionnent contre une
 fausse API reproduisant les réponses de Miningcore ; l'archive DigiByte Core
 indiquée dans `node/Dockerfile` existe.
