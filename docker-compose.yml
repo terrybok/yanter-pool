@@ -1,57 +1,82 @@
+# Nom technique du projet : il reste « yanter » pour ne pas recréer
+# les conteneurs ni perdre le portefeuille et la base existants.
 name: yanter
 
 services:
-  # Nœud Bitcoin Cash (BCHN). Fournit les modèles de blocs à la pool.
+  # Nœud DigiByte. Télécharge la blockchain, fournit les blocs à miner
+  # et détient le portefeuille qui paie les mineurs.
   node:
-    image: zquestz/bitcoin-cash-node
+    build: ./node
     restart: unless-stopped
-    command: >
-      bitcoind
-      -server=1
-      -printtoconsole
-      -rpcbind=0.0.0.0
-      -rpcallowip=172.16.0.0/12
-      -rpcuser=${RPC_USER}
-      -rpcpassword=${RPC_PASSWORD}
-      -zmqpubhashblock=tcp://0.0.0.0:28332
-    volumes:
-      - ./data/node:/data
-    ports:
-      - "8333:8333" # pair-à-pair BCH (facultatif mais utile au réseau)
-
-  # Moteur de pool asicseer-pool (SPLNS).
-  pool:
-    build: ./pool
-    restart: unless-stopped
-    depends_on: [node]
+    # Laisse au nœud le temps d'écrire son cache sur le disque avant de
+    # l'arrêter : sinon le travail non enregistré est perdu.
+    stop_grace_period: 10m
     environment:
-      POOL_BCH_ADDRESS: ${POOL_BCH_ADDRESS}
-      POOL_FEE: ${POOL_FEE:-0}
       RPC_USER: ${RPC_USER}
       RPC_PASSWORD: ${RPC_PASSWORD}
-      START_DIFF: ${START_DIFF:-4096}
-      COINBASE_SIG: ${COINBASE_SIG:-/YANTER/}
+      DBCACHE: ${DBCACHE:-1500}
     volumes:
-      - ./data/pool-logs:/logs
+      - ./data/node:/data
+      - ./data/shared:/shared
+    ports:
+      - "12024:12024" # pair-à-pair DigiByte (facultatif mais utile au réseau)
+
+  # Base de données de la pool (parts, soldes, blocs, paiements).
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: miningcore
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: miningcore
+    volumes:
+      - ./data/db:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U miningcore"]
+      interval: 5s
+      retries: 20
+
+  # Moteur de pool Miningcore (DigiByte SHA-256, partage PPLNS).
+  miningcore:
+    build: ./miningcore
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      node:
+        condition: service_started
+    environment:
+      RPC_USER: ${RPC_USER}
+      RPC_PASSWORD: ${RPC_PASSWORD}
+      DB_PASSWORD: ${DB_PASSWORD}
+      POOL_DGB_ADDRESS: ${POOL_DGB_ADDRESS:-}
+      POOL_FEE: ${POOL_FEE:-0}
+      FEE_ADDRESS: ${FEE_ADDRESS:-}
+      MIN_PAYMENT: ${MIN_PAYMENT:-10}
+      START_DIFF: ${START_DIFF:-4096}
+    volumes:
+      - ./data/shared:/shared:ro
+      - ./data/miningcore:/state
     ports:
       - "3333:3333" # stratum : c'est ici que les mineurs se connectent
 
-  # Site web + API de statistiques (lit les fichiers écrits par la pool).
+  # Site web GTY POOL (lit l'API interne de Miningcore, en lecture seule).
   web:
     build: ./web
     restart: unless-stopped
+    depends_on: [miningcore]
     environment:
-      POOL_LOG_DIR: /logs
-      DATA_DIR: /data
-      RPC_URL: http://node:8332
+      MC_API: http://miningcore:4000
+      RPC_URL: http://node:14022
       RPC_USER: ${RPC_USER}
       RPC_PASSWORD: ${RPC_PASSWORD}
-      STRATUM_HOST: ${DOMAIN}
+      POOL_ID: yanter
+      DATA_DIR: /data
+      STRATUM_HOST: ${DOMAIN:-}
       STRATUM_PORT: "3333"
-      POOL_FEE: ${POOL_FEE:-0}
       MINER_NAMES: ${MINER_NAMES:-}
     volumes:
-      - ./data/pool-logs:/logs:ro
       - ./data/web:/data
 
   # HTTPS automatique devant le site.
@@ -60,7 +85,8 @@ services:
     restart: unless-stopped
     depends_on: [web]
     environment:
-      DOMAIN: ${DOMAIN}
+      # Sans nom de domaine : site en HTTP simple sur le port 80.
+      SITE_ADDRESS: ${DOMAIN:-:80}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./data/caddy:/data
