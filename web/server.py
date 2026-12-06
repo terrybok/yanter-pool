@@ -33,7 +33,8 @@ RPC_PASSWORD = os.environ.get("RPC_PASSWORD", "")
 
 HISTORY_FILE = DATA_DIR / "history.jsonl"
 SAMPLE_EVERY = 60  # secondes
-HISTORY_KEEP = 7 * 24 * 3600
+HISTORY_KEEP = 60 * 24 * 3600  # relevés conservés (sert aussi au calcul de l'effort)
+CHART_MAX = 7 * 24 * 3600
 BLOCK_TIME = 75  # secondes entre deux blocs DigiByte SHA-256
 MAX_MINERS = 25
 ADDR_RE = re.compile(r"^[A-Za-z0-9]{26,90}$")
@@ -154,6 +155,27 @@ def dgb_price():
     return _last_price["v"]
 
 
+def pool_effort(info, difficulty):
+    """Effort depuis le dernier bloc (1.0 = la moyenne attendue).
+
+    Miningcore ne le calcule qu'à partir du premier bloc trouvé. Avant, on
+    l'estime avec nos relevés : travail fourni (taux de hash × temps) divisé
+    par le travail moyen nécessaire pour un bloc (difficulté × 2^32).
+    """
+    if info.get("lastPoolBlockTime") and info.get("poolEffort") is not None:
+        return info.get("poolEffort")
+    if not difficulty:
+        return None
+    with _hist_lock:
+        pts = list(history)
+    work = 0.0
+    for a, b in zip(pts, pts[1:]):
+        dt = b["t"] - a["t"]
+        if 0 < dt <= 600:  # on ignore les trous (site ou pool arrêtés)
+            work += (a.get("v", 0) + b.get("v", 0)) / 2 * dt
+    return work / (difficulty * 2 ** 32)
+
+
 def build_summary():
     sync = cached("sync", 15, node_sync)
     if sync and sync["syncing"]:
@@ -228,7 +250,7 @@ def build_summary():
             "pending_blocks": info.get("totalPendingBlocks") or 0,
             "total_paid": info.get("totalPaid") or 0,
             "block_reward": info.get("blockReward") or 0,
-            "effort": info.get("poolEffort"),
+            "effort": pool_effort(info, difficulty),
         },
         "network": {
             "difficulty": difficulty,
@@ -371,7 +393,7 @@ class Handler(SimpleHTTPRequestHandler):
         if url.path == "/api/summary":
             return self.send_json(cached("summary", 10, build_summary))
         if url.path == "/api/history":
-            seconds = {"24h": 86400, "7d": HISTORY_KEEP}.get(q.get("range", ["24h"])[0], 86400)
+            seconds = {"24h": 86400, "7d": CHART_MAX}.get(q.get("range", ["24h"])[0], 86400)
             return self.send_json(history_points(seconds))
         if url.path.startswith("/api/miner/"):
             addr = unquote(url.path[len("/api/miner/"):]).strip()
