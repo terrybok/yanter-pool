@@ -166,14 +166,39 @@ def pool_effort(info, difficulty):
         return info.get("poolEffort")
     if not difficulty:
         return None
+    # Chaque minute de travail est comparée à la difficulté de CETTE minute :
+    # sur DigiByte elle change à chaque bloc, et diviser le tout par la
+    # difficulté actuelle ferait monter et descendre l'effort sans raison.
+    # Les anciens relevés sans difficulté utilisent une valeur fixée une fois.
+    legacy = legacy_difficulty(difficulty)
     with _hist_lock:
         pts = list(history)
-    work = 0.0
+    effort = 0.0
     for a, b in zip(pts, pts[1:]):
         dt = b["t"] - a["t"]
         if 0 < dt <= 600:  # on ignore les trous (site ou pool arrêtés)
-            work += (a.get("v", 0) + b.get("v", 0)) / 2 * dt
-    return work / (difficulty * 2 ** 32)
+            diff = a.get("d") or legacy
+            effort += (a.get("v", 0) + b.get("v", 0)) / 2 * dt / (diff * 2 ** 32)
+    return effort
+
+
+_legacy_diff = {"v": None}
+
+
+def legacy_difficulty(current):
+    """Difficulté figée, utilisée pour les relevés antérieurs à cette correction."""
+    if _legacy_diff["v"] is None:
+        path = DATA_DIR / "legacy_difficulty"
+        try:
+            _legacy_diff["v"] = float(path.read_text())
+        except (OSError, ValueError):
+            _legacy_diff["v"] = float(current)
+            try:
+                DATA_DIR.mkdir(parents=True, exist_ok=True)
+                path.write_text(str(current))
+            except OSError:
+                pass
+    return _legacy_diff["v"]
 
 
 def build_summary():
@@ -420,7 +445,8 @@ def sampler():
         try:
             info = (mc("") or {}).get("pool")
             if info:
-                point = {"t": int(time.time()), "v": (info.get("poolStats") or {}).get("poolHashrate") or 0}
+                point = {"t": int(time.time()), "v": (info.get("poolStats") or {}).get("poolHashrate") or 0,
+                         "d": (info.get("networkStats") or {}).get("networkDifficulty") or 0}
                 with _hist_lock:
                     history.append(point)
                     cutoff = time.time() - HISTORY_KEEP
