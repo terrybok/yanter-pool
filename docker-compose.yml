@@ -2,12 +2,20 @@
 # les conteneurs ni perdre le portefeuille et la base existants.
 name: yanter
 
+# Journaux limités à 3 × 20 Mo par brique, pour ne pas remplir le disque.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "3"
+
 services:
   # Nœud DigiByte. Télécharge la blockchain, fournit les blocs à miner
   # et détient le portefeuille qui paie les mineurs.
   node:
     build: ./node
     restart: unless-stopped
+    logging: *logging
     # Laisse au nœud le temps d'écrire son cache sur le disque avant de
     # l'arrêter : sinon le travail non enregistré est perdu.
     stop_grace_period: 10m
@@ -15,6 +23,7 @@ services:
       RPC_USER: ${RPC_USER}
       RPC_PASSWORD: ${RPC_PASSWORD}
       DBCACHE: ${DBCACHE:-1500}
+      PRUNE: ${PRUNE:-}
     volumes:
       - ./data/node:/data
       - ./data/shared:/shared
@@ -25,6 +34,7 @@ services:
   db:
     image: postgres:16
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_USER: miningcore
       POSTGRES_PASSWORD: ${DB_PASSWORD}
@@ -41,6 +51,7 @@ services:
   miningcore:
     build: ./miningcore
     restart: unless-stopped
+    logging: *logging
     depends_on:
       db:
         condition: service_healthy
@@ -65,6 +76,7 @@ services:
   web:
     build: ./web
     restart: unless-stopped
+    logging: *logging
     depends_on: [miningcore]
     environment:
       MC_API: http://miningcore:4000
@@ -83,6 +95,7 @@ services:
   caddy:
     image: caddy:2
     restart: unless-stopped
+    logging: *logging
     depends_on: [web]
     environment:
       # Sans nom de domaine : site en HTTP simple sur le port 80.

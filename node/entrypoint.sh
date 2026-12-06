@@ -25,9 +25,10 @@ CLI="digibyte-cli -datadir=/data -rpcport=14022 -rpcuser=$RPC_USER -rpcpassword=
 ) &
 
 # -algo=sha256d : les statistiques de minage du nœud portent sur SHA-256.
+# PRUNE (facultatif, en Mo) : ne garder que les blocs récents pour économiser le disque.
 # -dbcache : mémoire (Mo) pour la base des transactions ; une grande valeur
 #            accélère beaucoup le premier téléchargement de la blockchain.
 exec digibyted -datadir=/data -printtoconsole -server=1 \
-  -algo=sha256d -port=12024 -rpcport=14022 -dbcache="${DBCACHE:-1500}" \
+  -algo=sha256d -port=12024 -rpcport=14022 -dbcache="${DBCACHE:-1500}" ${PRUNE:+-prune=$PRUNE} \
   -rpcbind=0.0.0.0 -rpcallowip=127.0.0.1 -rpcallowip=172.16.0.0/12 \
   -rpcuser="$RPC_USER" -rpcpassword="$RPC_PASSWORD" "$@"
