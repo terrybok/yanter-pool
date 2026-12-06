@@ -205,3 +205,22 @@ td a.miner-link { color: inherit; }
 td a.miner-link:hover .addr { color: var(--ink); }
 #user-out .chart { margin: 14px 0 22px; }
 #user-out .note { margin-top: 22px; }
+
+/* chance par bloc */
+.luck-sum { margin: 0 0 6px; font-size: 14.5px; color: var(--ink-2); }
+.luck-sum b { color: var(--ink); }
+#luck { margin-bottom: 18px; }
+.chart .luckbar { fill: var(--s1); }
+.chart .luckbar.orph { fill: var(--s-other); }
+.chart .refline { stroke: var(--ink-3); stroke-dasharray: 4 4; stroke-width: 1; }
+/* calculateur */
+.calc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+.calc label { display: grid; gap: 6px; font-size: 13px; color: var(--ink-2); min-width: 0; }
+.calc .field { display: flex; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; }
+.calc input { flex: 1; min-width: 0; background: none; border: 0; color: var(--ink); font: 16px var(--mono); padding: 10px 0; }
+.calc input:focus { outline: none; }
+.calc .field:focus-within { border-color: var(--accent); }
+.calc em { font-style: normal; color: var(--ink-3); font-size: 13px; }
+.pos { color: var(--good); }
+.neg { color: var(--bad); }
+@media (max-width: 560px) { .calc { grid-template-columns: 1fr; } }

@@ -328,6 +328,7 @@ def build_miner(addr):
         "blocks": (d.get("totalConfirmedBlocks") or 0) + (d.get("totalPendingBlocks") or 0),
         "effort": d.get("minerEffort"),
         "history": history,
+        "alerts_topic": personal_topic(addr),
         "price_eur": cached("price", 600, dgb_price),
         "alerts": {"topic": ntfy_topic(), "url": f"{NTFY_SERVER}/{ntfy_topic()}"},
         "workers": workers,
@@ -380,17 +381,70 @@ def ntfy_topic():
         return topic
 
 
-def notify(title, message, tags, priority="high"):
+def personal_topic(addr):
+    """Canal d'alertes propre à un mineur (seulement ses machines)."""
+    return f"{ntfy_topic()}-{addr[-6:].lower()}"
+
+
+def notify(title, message, tags, priority="high", topic=None):
     try:
         headers = {"Title": title.encode("utf-8"), "Tags": tags, "Priority": priority}
         if PUBLIC_URL:
             headers["Click"] = PUBLIC_URL
-        req = urllib.request.Request(f"{NTFY_SERVER}/{ntfy_topic()}", data=message.encode("utf-8"),
+        req = urllib.request.Request(f"{NTFY_SERVER}/{topic or ntfy_topic()}", data=message.encode("utf-8"),
                                      headers=headers, method="POST")
         urllib.request.urlopen(req, timeout=10).close()
         print("alerte envoyée :", title)
     except Exception as e:
         print("alerte impossible :", e)
+
+
+WORKER_STATE = DATA_DIR / "workers.json"
+OFFLINE_AFTER = 15 * 60  # une machine sans part depuis 15 minutes est considérée arrêtée
+
+
+def check_workers():
+    """Alerte quand une machine cesse de miner, puis quand elle revient."""
+    miners = mc("/miners?pageSize=50")
+    if miners is None:
+        return
+    try:
+        state = json.loads(WORKER_STATE.read_text())
+        first = False
+    except (OSError, ValueError):
+        state, first = {}, True  # premier passage : on mémorise sans alerter
+    now = time.time()
+    names = miner_names()
+    for m in miners:
+        addr = m.get("miner") or ""
+        detail = mc(f"/miners/{quote(addr)}")
+        if detail is None:
+            continue
+        perf = (detail.get("performance") or {}).get("workers") or {}
+        known = [k.split("|", 1)[1] for k in state if k.startswith(addr + "|")]
+        owner = names.get(addr) or addr[:8] + "…"
+        for worker in set(perf) | set(known):
+            key = f"{addr}|{worker}"
+            rate = (perf.get(worker) or {}).get("hashrate") or 0
+            s = state.get(key) or {"online": rate > 0, "last": now if rate > 0 else 0}
+            label = worker or "(sans nom)"
+            if rate > 0:
+                if not s["online"] and not first:
+                    for topic in (None, personal_topic(addr)):
+                        notify(f"Machine de retour : {label} ({owner})",
+                               "Elle mine de nouveau sur la pool.", "white_check_mark", "default", topic)
+                s = {"online": True, "last": now}
+            elif s["online"] and now - s["last"] > OFFLINE_AFTER:
+                if not first:
+                    minutes = int((now - s["last"]) // 60)
+                    for topic in (None, personal_topic(addr)):
+                        notify(f"Machine arrêtée : {label} ({owner})",
+                               f"Aucune part reçue depuis {minutes} minutes. Vérifiez son alimentation, "
+                               "sa connexion Internet ou ses réglages.", "warning", "high", topic)
+                s["online"] = False
+            state[key] = s
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    WORKER_STATE.write_text(json.dumps(state))
 
 
 def check_blocks():
@@ -442,6 +496,10 @@ def sampler():
             check_blocks()
         except Exception as e:
             print("alertes:", e)
+        try:
+            check_workers()
+        except Exception as e:
+            print("alertes machines:", e)
         try:
             info = (mc("") or {}).get("pool")
             if info:

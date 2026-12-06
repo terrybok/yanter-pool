@@ -22,6 +22,7 @@
       <a href="#mon-mineur">Mon mineur</a>
       <a href="#blocs">Blocs</a>
       <a href="#paiements">Paiements</a>
+      <a href="#calcul">Calculateur</a>
       <a href="#alertes">Alertes</a>
       <a href="#connexion">Se connecter</a>
     </nav>
@@ -129,6 +130,10 @@
       <h2>Blocs trouvés</h2>
       <p class="muted">Un bloc est partagé entre les mineurs une fois confirmé par le réseau.</p>
     </div></div>
+    <div id="luck" hidden>
+      <p class="luck-sum" id="luck-sum"></p>
+      <div class="chart" id="luck-chart" style="height:170px"></div>
+    </div>
     <div class="table-scroll">
       <table>
         <thead><tr><th>Hauteur</th><th>Date</th><th>État</th><th>Trouvé par</th><th class="r">Effort</th><th class="r">Récompense</th></tr></thead>
@@ -150,10 +155,29 @@
     </div>
   </section>
 
+  <section id="calcul" class="card">
+    <div class="card-head"><div>
+      <h2>Calculateur de gains</h2>
+      <p class="muted">Gains moyens attendus au cours actuel. La chance fait varier fortement les gains d'un mois à l'autre.</p>
+    </div></div>
+    <form class="calc" id="calc" onsubmit="return false">
+      <label>Taux de hash<span class="field"><input id="c-hash" type="number" min="0" step="0.1" value="5" inputmode="decimal"><em>TH/s</em></span></label>
+      <label>Consommation totale<span class="field"><input id="c-watt" type="number" min="0" step="1" value="80" inputmode="numeric"><em>W</em></span></label>
+      <label>Prix de l'électricité<span class="field"><input id="c-kwh" type="number" min="0" step="0.01" value="0.25" inputmode="decimal"><em>€/kWh</em></span></label>
+    </form>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Période</th><th class="r">DGB gagnés</th><th class="r">Valeur</th><th class="r">Électricité</th><th class="r">Bilan</th></tr></thead>
+        <tbody id="calc-body"><tr><td colspan="5" class="empty">En attente des données du réseau…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="note" id="calc-note"></p>
+  </section>
+
   <section id="alertes" class="card">
     <div class="card-head"><div>
-      <h2>Être prévenu à chaque bloc</h2>
-      <p class="muted">Une notification sur votre téléphone quand la pool trouve un bloc, puis quand il est confirmé.</p>
+      <h2>Être prévenu</h2>
+      <p class="muted">Une notification sur votre téléphone quand la pool trouve un bloc, quand il est confirmé, et quand une machine s'arrête de miner.</p>
     </div></div>
     <ol class="steps">
       <li><b>Installez l'application gratuite ntfy.</b> Sur le Play Store ou l'App Store, sans créer de compte.</li>

@@ -147,6 +147,8 @@ function render(d) {
   renderMiners(d);
   renderBlocks(d);
   renderPayments(d);
+  calcData = d;
+  renderCalc();
   if (d.alerts) {
     $("ntfy-topic").textContent = d.alerts.topic;
     $("ntfy-link").href = d.alerts.url;
@@ -177,7 +179,68 @@ function renderMiners(d) {
     </tr>`).join("") : '<tr><td colspan="5" class="empty">Aucun mineur connecté pour l\'instant.</td></tr>';
 }
 
+function renderLuck(d) {
+  const found = d.blocks.filter((b) => b.effort != null).slice().reverse(); // du plus ancien au plus récent
+  $("luck").hidden = !found.length;
+  if (!found.length) return;
+  const valid = found.filter((b) => b.status !== "orphaned");
+  const avg = valid.length ? valid.reduce((s, b) => s + b.effort, 0) / valid.length : null;
+  $("luck-sum").innerHTML = avg == null ? "" :
+    `Effort moyen sur ${valid.length} bloc(s) : <b>${nf(avg * 100)} %</b> — ` +
+    (avg <= 1 ? "la pool a été plutôt chanceuse (moins de travail que la moyenne)." : "la pool a été plutôt malchanceuse (plus de travail que la moyenne).") +
+    " Une barre par bloc ; la ligne pointillée marque 100 %, la moyenne attendue.";
+  const box = $("luck-chart");
+  const W = box.clientWidth, H = box.clientHeight, m = { l: 8, r: 8, t: 14, b: 22 };
+  const top = Math.max(2, ...found.map((b) => b.effort)) * 1.08;
+  const y = (v) => m.t + (1 - v / top) * (H - m.t - m.b);
+  const slot = (W - m.l - m.r) / found.length;
+  const bw = Math.max(4, Math.min(28, slot - 4));
+  const bars = found.map((b, i) => {
+    const x = m.l + i * slot + (slot - bw) / 2;
+    const h = Math.max(2, y(0) - y(b.effort));
+    const tip = `Bloc ${nf(b.height)} : effort ${nf(b.effort * 100)} %${b.status === "orphaned" ? " (orphelin)" : ""}`;
+    return `<rect class="luckbar${b.status === "orphaned" ? " orph" : ""}" x="${x}" y="${y(0) - h}" width="${bw}" height="${h}" rx="3"><title>${esc(tip)}</title></rect>`;
+  }).join("");
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Effort de chaque bloc trouvé">
+    <line class="gridline" x1="${m.l}" x2="${W - m.r}" y1="${y(0)}" y2="${y(0)}" style="stroke:#474b53"/>
+    ${bars}
+    <line class="refline" x1="${m.l}" x2="${W - m.r}" y1="${y(1)}" y2="${y(1)}"/>
+    <text class="tick" x="${m.l}" y="${H - 5}">plus ancien</text>
+    <text class="tick" x="${W - m.r}" y="${H - 5}" text-anchor="end">plus récent</text>
+  </svg>`;
+}
+
+/* ── calculateur de gains ── */
+let calcData = null;
+function renderCalc() {
+  const d = calcData;
+  if (!d || !d.network || !d.network.difficulty || !d.pool || !d.pool.block_reward) return;
+  const hash = Math.max(0, parseFloat($("c-hash").value) || 0) * 1e12;
+  const watt = Math.max(0, parseFloat($("c-watt").value) || 0);
+  const kwh = Math.max(0, parseFloat($("c-kwh").value) || 0);
+  const fee = (d.config.pool_fee || 0) / 100;
+  const blocksPerDay = (hash * 86400) / (d.network.difficulty * 2 ** 32);
+  const dgbDay = blocksPerDay * d.pool.block_reward * (1 - fee);
+  const eurDay = price ? dgbDay * price : null;
+  const elecDay = (watt / 1000) * 24 * kwh;
+  const rows = [["Par jour", 1], ["Par mois", 30.4], ["Par an", 365]].map(([label, k]) => {
+    const net = eurDay == null ? null : (eurDay - elecDay) * k;
+    return `<tr><td>${label}</td><td class="r">${nf(dgbDay * k, k > 1 ? 0 : 1)} DGB</td>
+      <td class="r">${eurDay == null ? "—" : nf(eurDay * k, 2) + " €"}</td>
+      <td class="r">${elecDay ? "− " + nf(elecDay * k, 2) + " €" : "—"}</td>
+      <td class="r ${net == null ? "" : net >= 0 ? "pos" : "neg"}">${net == null ? "—" : (net >= 0 ? "+ " : "− ") + nf(Math.abs(net), 2) + " €"}</td></tr>`;
+  }).join("");
+  $("calc-body").innerHTML = rows;
+  const days = blocksPerDay > 0 ? 1 / blocksPerDay : null;
+  const [n, u] = days ? duration(days * 86400) : ["—", ""];
+  $("calc-note").textContent = `Base : difficulté ${nf(d.network.difficulty / 1e6)} M, ${nf(d.pool.block_reward, 0)} DGB par bloc` +
+    (price ? `, 1 DGB = ${nf(price, 4)} €` : ", cours indisponible") + (fee ? `, frais de pool ${nf(fee * 100, 1)} %` : "") +
+    (days ? `. Seule, cette puissance trouverait en moyenne un bloc tous les ${n} ${u}.` : ".");
+}
+["c-hash", "c-watt", "c-kwh"].forEach((id) => $(id).addEventListener("input", renderCalc));
+
 function renderBlocks(d) {
+  renderLuck(d);
   if (!d.blocks.length) return;
   const label = { confirmed: "Confirmé", pending: "En attente", orphaned: "Orphelin" };
   const cls = { confirmed: "confirmed", pending: "unconfirmed", orphaned: "orphaned" };
@@ -305,6 +368,7 @@ async function lookup(addr) {
           <td><span class="tag ${w.hashrate > 0 ? "confirmed" : "idle"}">${w.hashrate > 0 ? "En ligne" : "Inactive"}</span></td>
           <td class="r">${hashText(w.hashrate)}</td><td class="r">${hashText(w.hashrate_24h)}</td></tr>`).join("") || '<tr><td colspan="4" class="empty">Aucune machine en ligne en ce moment.</td></tr>'}</tbody>
     </table></div>
+    <p class="note">Alertes pour vos machines uniquement : abonnez-vous dans ntfy au canal <code>${esc(u.alerts_topic || "")}</code></p>
     ${u.payments.length ? `<p class="note">Vos derniers paiements</p><div class="table-scroll"><table>
       <thead><tr><th>Date</th><th class="r">Montant</th><th class="r">Transaction</th></tr></thead>
       <tbody>${u.payments.map((p) => `<tr><td>${p.time ? dateText(p.time) : "—"}</td><td class="r">${dgb(p.amount)}</td><td class="r">${txLink(p.link)}</td></tr>`).join("")}</tbody>
