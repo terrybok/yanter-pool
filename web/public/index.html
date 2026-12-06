@@ -22,6 +22,7 @@
       <a href="#mon-mineur">Mon mineur</a>
       <a href="#blocs">Blocs</a>
       <a href="#paiements">Paiements</a>
+      <a href="#alertes">Alertes</a>
       <a href="#connexion">Se connecter</a>
     </nav>
     <span class="pill" id="pill"><i></i><b id="pill-text">Connexion…</b></span>
@@ -147,6 +148,20 @@
         <tbody id="payments-body"><tr><td colspan="4" class="empty">Aucun paiement pour l'instant.</td></tr></tbody>
       </table>
     </div>
+  </section>
+
+  <section id="alertes" class="card">
+    <div class="card-head"><div>
+      <h2>Être prévenu à chaque bloc</h2>
+      <p class="muted">Une notification sur votre téléphone quand la pool trouve un bloc, puis quand il est confirmé.</p>
+    </div></div>
+    <ol class="steps">
+      <li><b>Installez l'application gratuite ntfy.</b> Sur le Play Store ou l'App Store, sans créer de compte.</li>
+      <li><b>Abonnez-vous au canal de la pool.</b> Touchez « + » puis entrez ce nom :
+        <div class="copy" style="margin-top:10px"><code id="ntfy-topic">…</code><button type="button" id="ntfy-copy">Copier</button></div>
+      </li>
+      <li><b>C'est tout.</b> Vous pouvez aussi suivre les alertes dans un navigateur : <a id="ntfy-link" href="#" target="_blank" rel="noopener">ouvrir le canal</a>.</li>
+    </ol>
   </section>
 
   <section id="connexion" class="two">

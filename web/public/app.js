@@ -147,6 +147,10 @@ function render(d) {
   renderMiners(d);
   renderBlocks(d);
   renderPayments(d);
+  if (d.alerts) {
+    $("ntfy-topic").textContent = d.alerts.topic;
+    $("ntfy-link").href = d.alerts.url;
+  }
 }
 
 function renderMiners(d) {
@@ -324,6 +328,14 @@ $("copy-btn").addEventListener("click", async (e) => {
     e.target.textContent = "Copié";
     setTimeout(() => { e.target.textContent = "Copier"; }, 1500);
   } catch { /* presse-papiers refusé : l'adresse reste sélectionnable */ }
+});
+
+$("ntfy-copy").addEventListener("click", async (e) => {
+  try {
+    await navigator.clipboard.writeText($("ntfy-topic").textContent);
+    e.target.textContent = "Copié";
+    setTimeout(() => { e.target.textContent = "Copier"; }, 1500);
+  } catch { /* presse-papiers refusé : le nom reste sélectionnable */ }
 });
 
 async function refresh() {

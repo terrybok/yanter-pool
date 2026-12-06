@@ -189,6 +189,7 @@ def build_summary():
     if not info:
         return {"now": int(time.time()), "online": False, "syncing": bool(sync and sync["syncing"]),
                 "sync": sync, "config": config, "pool": None, "price_eur": cached("price", 600, dgb_price),
+        "alerts": {"topic": ntfy_topic(), "url": f"{NTFY_SERVER}/{ntfy_topic()}"},
                 "network": None, "miners": [], "blocks": [], "payments": []}
 
     names = miner_names()
@@ -241,6 +242,7 @@ def build_summary():
         "syncing": sync["syncing"] if sync else not difficulty,
         "sync": sync,
         "price_eur": cached("price", 600, dgb_price),
+        "alerts": {"topic": ntfy_topic(), "url": f"{NTFY_SERVER}/{ntfy_topic()}"},
         "config": config,
         "pool": {
             "hashrate": stats.get("poolHashrate") or 0,
@@ -302,6 +304,7 @@ def build_miner(addr):
         "effort": d.get("minerEffort"),
         "history": history,
         "price_eur": cached("price", 600, dgb_price),
+        "alerts": {"topic": ntfy_topic(), "url": f"{NTFY_SERVER}/{ntfy_topic()}"},
         "workers": workers,
         "payments": payments,
     }
@@ -327,6 +330,81 @@ def load_history():
         pass
 
 
+# ── alertes de blocs (application ntfy, gratuite, sans compte) ──────
+NTFY_SERVER = os.environ.get("NTFY_SERVER", "https://ntfy.sh").rstrip("/")
+PUBLIC_URL = os.environ.get("PUBLIC_URL", "")
+ALERT_STATE = DATA_DIR / "alerts.json"
+
+
+def ntfy_topic():
+    """Nom du canal d'alertes : celui du .env, sinon un nom aléatoire créé une fois."""
+    topic = os.environ.get("NTFY_TOPIC", "").strip()
+    if topic:
+        return topic
+    path = DATA_DIR / "ntfy_topic"
+    try:
+        return path.read_text().strip()
+    except OSError:
+        topic = "gty-pool-" + base64.b32encode(os.urandom(10)).decode().lower().rstrip("=")
+        try:
+            DATA_DIR.mkdir(parents=True, exist_ok=True)
+            path.write_text(topic)
+        except OSError:
+            pass
+        return topic
+
+
+def notify(title, message, tags, priority="high"):
+    try:
+        headers = {"Title": title.encode("utf-8"), "Tags": tags, "Priority": priority}
+        if PUBLIC_URL:
+            headers["Click"] = PUBLIC_URL
+        req = urllib.request.Request(f"{NTFY_SERVER}/{ntfy_topic()}", data=message.encode("utf-8"),
+                                     headers=headers, method="POST")
+        urllib.request.urlopen(req, timeout=10).close()
+        print("alerte envoyée :", title)
+    except Exception as e:
+        print("alerte impossible :", e)
+
+
+def check_blocks():
+    """Compare les blocs de la pool au dernier relevé et envoie une alerte pour chaque nouveauté."""
+    blocks = mc("/blocks?pageSize=20")
+    if blocks is None:
+        return
+    current = {str(b.get("blockHeight")): b.get("status") for b in blocks}
+    try:
+        seen = json.loads(ALERT_STATE.read_text())
+    except (OSError, ValueError):
+        seen = None  # premier passage : on mémorise sans alerter
+    if seen is not None:
+        names = miner_names()
+        price = _last_price["v"]
+        for b in reversed(blocks):
+            h, status = str(b.get("blockHeight")), b.get("status")
+            if seen.get(h) == status:
+                continue
+            who = names.get(b.get("miner")) or (b.get("miner") or "?")[:10] + "…"
+            reward = b.get("reward") or 0
+            dgb = f"{reward:.2f}".replace(".", ",")
+            euros = f" (≈ {reward * price:.2f} €)".replace(".", ",") if price and reward else ""
+            height = f"{int(h):,}".replace(",", " ")
+            if h not in seen and status == "pending":
+                notify(f"Bloc trouvé ! #{height}",
+                       f"Trouvé par {who}. Récompense : {dgb} DGB{euros}. "
+                       "Partage dès sa confirmation par le réseau, dans 30 minutes environ.", "pick,tada")
+            elif status == "confirmed":
+                notify(f"Bloc #{height} confirmé",
+                       f"{dgb} DGB{euros} ajoutés aux soldes. Les paiements partent dès 10 DGB de solde.",
+                       "white_check_mark,moneybag", "default")
+            elif status == "orphaned":
+                notify(f"Bloc #{height} perdu",
+                       "Un autre mineur a publié son bloc en même temps : celui-ci ne rapporte rien. Ça arrive.",
+                       "x", "default")
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    ALERT_STATE.write_text(json.dumps(current))
+
+
 def sampler():
     last_compact = time.time()
     while True:
@@ -334,6 +412,10 @@ def sampler():
             record_sync(node_sync())
         except Exception as e:
             print("sync:", e)
+        try:
+            check_blocks()
+        except Exception as e:
+            print("alertes:", e)
         try:
             info = (mc("") or {}).get("pool")
             if info:
