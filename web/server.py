@@ -332,7 +332,8 @@ def load_history():
 
 # ── alertes de blocs (application ntfy, gratuite, sans compte) ──────
 NTFY_SERVER = os.environ.get("NTFY_SERVER", "https://ntfy.sh").rstrip("/")
-PUBLIC_URL = os.environ.get("PUBLIC_URL", "")
+PUBLIC_URL = os.environ.get("PUBLIC_URL", "") or (
+    f"https://{os.environ['STRATUM_HOST']}" if os.environ.get("STRATUM_HOST") else "")  # lien des alertes
 ALERT_STATE = DATA_DIR / "alerts.json"
 
 
