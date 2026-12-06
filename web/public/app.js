@@ -338,13 +338,15 @@ document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("clic
 window.addEventListener("resize", () => { drawChart(lastPoints); if (lastMiner) drawMinerChart(lastMiner); });
 
 /* ── mon mineur ── */
-async function lookup(addr) {
+async function lookup(addr, fromUser = false) {
   const out = $("user-out");
   addr = addr.trim();
   if (!addr) return;
   try { localStorage.setItem("yanter-addr", addr); } catch { /* stockage indisponible */ }
   // adresse dans l'URL : la page de ses statistiques peut être mise en favori ou partagée
-  try { history.replaceState(null, "", `?adresse=${encodeURIComponent(addr)}#mon-mineur`); } catch { /* sans gravité */ }
+  // Seulement quand on cherche soi-même une adresse : le lien devient partageable.
+  // Au chargement automatique (adresse mémorisée), l'adresse de la page ne change pas.
+  if (fromUser) try { history.replaceState(null, "", `?adresse=${encodeURIComponent(addr)}`); } catch { /* sans gravité */ }
   const res = await fetch(`/api/miner/${encodeURIComponent(addr)}`).catch(() => null);
   if (!res || !res.ok) {
     out.innerHTML = `<p class="note err">Aucun mineur trouvé pour cette adresse. Elle apparaît une dizaine de minutes après la première connexion d'une machine.</p>`;
@@ -383,7 +385,7 @@ function drawMinerChart(u) {
   if (u.history.length < 2) box.innerHTML = '<div class="empty-chart">La courbe apparaît après quelques heures de minage.</div>';
   else drawChart(u.history, box, true);
 }
-$("lookup").addEventListener("submit", (e) => { e.preventDefault(); lookup($("addr").value); });
+$("lookup").addEventListener("submit", (e) => { e.preventDefault(); lookup($("addr").value, true); });
 
 /* ── divers ── */
 $("copy-btn").addEventListener("click", async (e) => {
