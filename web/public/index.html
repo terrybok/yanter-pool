@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="gty-version" content="2026-12-07-cle-github">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GTY POOL — Pool de minage DigiByte SHA-256</title>
-<meta name="description" content="GTY POOL, pool de minage DigiByte (SHA-256) ouverte à tous et pensée pour les petits mineurs (NerdQaxe, Bitaxe…). Gains partagés au prorata du travail (PPLNS), paiement automatique.">
+<title data-en="GTY POOL — DigiByte SHA-256 mining pool">GTY POOL — Pool de minage DigiByte SHA-256</title>
+<meta name="description" data-en-content="GTY POOL, a DigiByte (SHA-256) mining pool open to everyone and designed for small miners (NerdQaxe, Bitaxe…). Earnings shared in proportion to work (PPLNS), automatic payouts." content="GTY POOL, pool de minage DigiByte (SHA-256) ouverte à tous et pensée pour les petits mineurs (NerdQaxe, Bitaxe…). Gains partagés au prorata du travail (PPLNS), paiement automatique.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e1013'/%3E%3Cpath d='M22.5 11A8 8 0 1 0 24 17h-7' stroke='%23c8f04a' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -13,21 +13,22 @@
 
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="#" aria-label="GTY POOL, accueil">
+    <a class="brand" href="#" aria-label="GTY POOL, accueil" data-en-aria-label="GTY POOL, home">
       <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M22.5 11A8 8 0 1 0 24 17h-7" stroke="#0e1013" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span>GTY POOL</span>
     </a>
     <nav class="nav" aria-label="Sections">
-      <a href="#stats">Pool</a>
-      <a href="#mineurs">Mineurs</a>
-      <a href="#mon-mineur">Mon mineur</a>
-      <a href="#blocs">Blocs</a>
-      <a href="#paiements">Paiements</a>
-      <a href="#calcul">Calculateur</a>
-      <a href="#alertes">Alertes</a>
-      <a href="#connexion">Se connecter</a>
+      <a href="#stats" data-en="Pool">Pool</a>
+      <a href="#mineurs" data-en="Miners">Mineurs</a>
+      <a href="#mon-mineur" data-en="My miner">Mon mineur</a>
+      <a href="#blocs" data-en="Blocks">Blocs</a>
+      <a href="#paiements" data-en="Payments">Paiements</a>
+      <a href="#calcul" data-en="Calculator">Calculateur</a>
+      <a href="#alertes" data-en="Alerts">Alertes</a>
+      <a href="#connexion" data-en="Connect">Se connecter</a>
     </nav>
-    <span class="pill" id="pill"><i></i><b id="pill-text">Connexion…</b></span>
+    <button type="button" class="lang" id="lang-btn">EN</button>
+    <span class="pill" id="pill"><i></i><b id="pill-text" data-en="Connecting…">Connexion…</b></span>
   </div>
 </header>
 
@@ -35,15 +36,15 @@
 
   <section class="syncbox" id="sync" hidden aria-live="polite">
     <div class="sync-head">
-      <b>Synchronisation de la blockchain DigiByte</b>
+      <b data-en="DigiByte blockchain synchronisation">Synchronisation de la blockchain DigiByte</b>
       <span class="num" id="sync-pct">—</span>
     </div>
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="sync-bar"><i id="sync-fill"></i></div>
-    <p class="muted" id="sync-detail">Le minage démarrera automatiquement à 100 %.</p>
+    <p class="muted" id="sync-detail" data-en="Mining will start automatically at 100%.">Le minage démarrera automatiquement à 100 %.</p>
     <div class="countdown" id="countdown">
       <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="cd-text">
-        <span class="cd-stage" id="cd-stage">Calcul du temps restant…</span>
+        <span class="cd-stage" id="cd-stage" data-en="Estimating time left…">Calcul du temps restant…</span>
         <span class="cd-time"><b id="cd-time">—</b> <small id="cd-clock"></small></span>
       </div>
     </div>
@@ -52,46 +53,46 @@
   <section class="hero">
     <div>
       <p class="eyebrow">DigiByte · SHA-256 · PPLNS</p>
-      <h1>On mine ensemble,<br>on partage au hash près.</h1>
-      <p class="lead">GTY POOL est une pool DigiByte <strong>ouverte à tous</strong>, pensée pour les petits mineurs : NerdQaxe, Bitaxe ou ASIC. Quand un bloc tombe, la récompense est répartie <strong>selon le travail fourni par chacun</strong>, puis versée automatiquement sur votre adresse DGB. Pas d'inscription : votre adresse suffit.</p>
+      <h1 data-en="We mine together,&lt;br&gt;we share down to the last hash.">On mine ensemble,<br>on partage au hash près.</h1>
+      <p class="lead" data-en="GTY POOL is a DigiByte pool &lt;strong&gt;open to everyone&lt;/strong&gt;, designed for small miners: NerdQaxe, Bitaxe or ASIC. When a block is found, the reward is split &lt;strong&gt;according to the work each miner contributed&lt;/strong&gt;, then paid automatically to your DGB address. No sign-up: your address is all you need.">GTY POOL est une pool DigiByte <strong>ouverte à tous</strong>, pensée pour les petits mineurs : NerdQaxe, Bitaxe ou ASIC. Quand un bloc tombe, la récompense est répartie <strong>selon le travail fourni par chacun</strong>, puis versée automatiquement sur votre adresse DGB. Pas d'inscription : votre adresse suffit.</p>
     </div>
     <div class="card connect">
-      <p class="label">Adresse de la pool (Stratum Host)</p>
+      <p class="label" data-en="Pool address (Stratum Host)">Adresse de la pool (Stratum Host)</p>
       <div class="copy">
         <code id="stratum">…</code>
-        <button type="button" id="copy-btn" data-copy="stratum">Copier</button>
+        <button type="button" id="copy-btn" data-copy="stratum" data-en="Copy">Copier</button>
       </div>
       <dl class="kv">
         <div><dt>Port</dt><dd><code id="port">3333</code></dd></div>
-        <div><dt>Utilisateur</dt><dd><code>votre_adresse_DGB.nom_machine</code></dd></div>
-        <div><dt>Mot de passe</dt><dd><code>x</code></dd></div>
-        <div><dt>Frais de pool</dt><dd id="fee">—</dd></div>
-        <div><dt>Paiement dès</dt><dd id="minpay">—</dd></div>
+        <div><dt data-en="Username">Utilisateur</dt><dd data-en="&lt;code&gt;your_DGB_address.machine_name&lt;/code&gt;"><code>votre_adresse_DGB.nom_machine</code></dd></div>
+        <div><dt data-en="Password">Mot de passe</dt><dd><code>x</code></dd></div>
+        <div><dt data-en="Pool fee">Frais de pool</dt><dd id="fee">—</dd></div>
+        <div><dt data-en="Payout from">Paiement dès</dt><dd id="minpay">—</dd></div>
       </dl>
     </div>
   </section>
 
-  <section id="stats" aria-label="Chiffres de la pool">
+  <section id="stats" aria-label="Chiffres de la pool" data-en-aria-label="Pool figures">
     <div class="tiles">
-      <div class="tile"><p class="label">Taux de hash de la pool</p><p class="num" id="t-hash">—</p><p class="sub" id="t-hash-sub">&nbsp;</p></div>
-      <div class="tile"><p class="label">Mineurs connectés</p><p class="num" id="t-miners">—</p><p class="sub" id="t-miners-sub">&nbsp;</p></div>
-      <div class="tile"><p class="label">Temps moyen pour un bloc</p><p class="num" id="t-ttf">—</p><p class="sub" id="t-ttf-sub">estimation statistique</p></div>
-      <div class="tile"><p class="label">Blocs trouvés</p><p class="num" id="t-blocks">—</p><p class="sub" id="t-blocks-sub">&nbsp;</p></div>
-      <div class="tile"><p class="label">Effort de la pool</p><p class="num" id="t-effort">—</p><p class="sub">depuis le dernier bloc</p></div>
-      <div class="tile"><p class="label">Récompense de bloc</p><p class="num" id="t-reward">—</p><p class="sub" id="t-reward-sub">&nbsp;</p></div>
-      <div class="tile"><p class="label">Difficulté du réseau</p><p class="num" id="t-diff">—</p><p class="sub" id="t-diff-sub">&nbsp;</p></div>
-      <div class="tile"><p class="label">Hauteur actuelle</p><p class="num" id="t-height">—</p><p class="sub" id="t-height-sub">&nbsp;</p></div>
+      <div class="tile"><p class="label" data-en="Pool hashrate">Taux de hash de la pool</p><p class="num" id="t-hash">—</p><p class="sub" id="t-hash-sub">&nbsp;</p></div>
+      <div class="tile"><p class="label" data-en="Connected miners">Mineurs connectés</p><p class="num" id="t-miners">—</p><p class="sub" id="t-miners-sub">&nbsp;</p></div>
+      <div class="tile"><p class="label" data-en="Average time per block">Temps moyen pour un bloc</p><p class="num" id="t-ttf">—</p><p class="sub" id="t-ttf-sub" data-en="statistical estimate">estimation statistique</p></div>
+      <div class="tile"><p class="label" data-en="Blocks found">Blocs trouvés</p><p class="num" id="t-blocks">—</p><p class="sub" id="t-blocks-sub">&nbsp;</p></div>
+      <div class="tile"><p class="label" data-en="Pool effort">Effort de la pool</p><p class="num" id="t-effort">—</p><p class="sub" data-en="since the last block">depuis le dernier bloc</p></div>
+      <div class="tile"><p class="label" data-en="Block reward">Récompense de bloc</p><p class="num" id="t-reward">—</p><p class="sub" id="t-reward-sub">&nbsp;</p></div>
+      <div class="tile"><p class="label" data-en="Network difficulty">Difficulté du réseau</p><p class="num" id="t-diff">—</p><p class="sub" id="t-diff-sub">&nbsp;</p></div>
+      <div class="tile"><p class="label" data-en="Current height">Hauteur actuelle</p><p class="num" id="t-height">—</p><p class="sub" id="t-height-sub">&nbsp;</p></div>
     </div>
 
     <div class="card">
       <div class="card-head">
         <div>
-          <h2>Taux de hash de la pool</h2>
-          <p class="muted" id="chart-sub">Relevé chaque minute</p>
+          <h2 data-en="Pool hashrate">Taux de hash de la pool</h2>
+          <p class="muted" id="chart-sub" data-en="Sampled every minute">Relevé chaque minute</p>
         </div>
-        <div class="seg" role="group" aria-label="Période">
+        <div class="seg" role="group" aria-label="Période" data-en-aria-label="Period">
           <button type="button" data-range="24h" class="on">24 h</button>
-          <button type="button" data-range="7d">7 j</button>
+          <button type="button" data-range="7d" data-en="7 d">7 j</button>
         </div>
       </div>
       <div class="chart" id="chart"></div>
@@ -101,15 +102,15 @@
   <section id="mineurs" class="card">
     <div class="card-head">
       <div>
-        <h2>Mineurs de la pool</h2>
-        <p class="muted">Les gains suivent la part de chacun dans le travail fourni (moyenne sur 24 h).</p>
+        <h2 data-en="Pool miners">Mineurs de la pool</h2>
+        <p class="muted" data-en="Earnings follow each miner&#x27;s share of the work (24 h average).">Les gains suivent la part de chacun dans le travail fourni (moyenne sur 24 h).</p>
       </div>
     </div>
-    <div class="split" id="split" role="img" aria-label="Part de chaque mineur dans le taux de hash"></div>
+    <div class="split" id="split" role="img" aria-label="Part de chaque mineur dans le taux de hash" data-en-aria-label="Each miner's share of the hashrate"></div>
     <div class="table-scroll">
       <table>
-        <thead><tr><th>Mineur</th><th class="r">Taux de hash</th><th class="r">Part</th><th class="r">Solde en attente</th><th class="r">Déjà payé</th></tr></thead>
-        <tbody id="miners-body"><tr><td colspan="5" class="empty">Aucun mineur connecté pour l'instant.</td></tr></tbody>
+        <thead><tr><th data-en="Miner">Mineur</th><th class="r" data-en="Hashrate">Taux de hash</th><th class="r" data-en="Share">Part</th><th class="r" data-en="Pending balance">Solde en attente</th><th class="r" data-en="Paid so far">Déjà payé</th></tr></thead>
+        <tbody id="miners-body"><tr><td colspan="5" class="empty" data-en="No miner connected yet.">Aucun mineur connecté pour l'instant.</td></tr></tbody>
       </table>
     </div>
   </section>
@@ -117,19 +118,19 @@
   <section id="mon-mineur" class="card">
     <div class="card-head"><div>
       <h2>Mon mineur</h2>
-      <p class="muted">Entrez votre adresse DGB pour voir vos machines, votre solde et vos paiements.</p>
+      <p class="muted" data-en="Enter your DGB address to see your machines, balance and payments.">Entrez votre adresse DGB pour voir vos machines, votre solde et vos paiements.</p>
     </div></div>
     <form id="lookup" class="lookup">
-      <input id="addr" type="text" inputmode="latin" autocomplete="off" spellcheck="false" placeholder="D… ou dgb1…" aria-label="Adresse DGB">
-      <button type="submit">Afficher</button>
+      <input id="addr" type="text" inputmode="latin" autocomplete="off" spellcheck="false" placeholder="D… ou dgb1…" aria-label="Adresse DGB" data-en-placeholder="D… or dgb1…" data-en-aria-label="DGB address">
+      <button type="submit" data-en="Show">Afficher</button>
     </form>
     <div id="user-out"></div>
   </section>
 
   <section id="blocs" class="card">
     <div class="card-head"><div>
-      <h2>Blocs trouvés</h2>
-      <p class="muted">Un bloc est partagé entre les mineurs une fois confirmé par le réseau.</p>
+      <h2 data-en="Blocks found">Blocs trouvés</h2>
+      <p class="muted" data-en="A block is shared among miners once the network has confirmed it.">Un bloc est partagé entre les mineurs une fois confirmé par le réseau.</p>
     </div></div>
     <div id="luck" hidden>
       <p class="luck-sum" id="luck-sum"></p>
@@ -137,39 +138,39 @@
     </div>
     <div class="table-scroll">
       <table>
-        <thead><tr><th>Hauteur</th><th>Date</th><th>État</th><th>Trouvé par</th><th class="r">Effort</th><th class="r">Récompense</th></tr></thead>
-        <tbody id="blocks-body"><tr><td colspan="6" class="empty">Pas encore de bloc. Avec nos machines, comptez quelques jours entre deux blocs en moyenne.</td></tr></tbody>
+        <thead><tr><th data-en="Height">Hauteur</th><th data-en="Date">Date</th><th data-en="Status">État</th><th data-en="Found by">Trouvé par</th><th class="r" data-en="Effort">Effort</th><th class="r" data-en="Reward">Récompense</th></tr></thead>
+        <tbody id="blocks-body"><tr><td colspan="6" class="empty" data-en="No block yet. With our machines, expect a few days between blocks on average.">Pas encore de bloc. Avec nos machines, comptez quelques jours entre deux blocs en moyenne.</td></tr></tbody>
       </table>
     </div>
   </section>
 
   <section id="paiements" class="card">
     <div class="card-head"><div>
-      <h2>Derniers paiements</h2>
-      <p class="muted" id="pay-sub">Versements automatiques de la pool vers les mineurs.</p>
+      <h2 data-en="Latest payments">Derniers paiements</h2>
+      <p class="muted" id="pay-sub" data-en="Automatic payouts from the pool to miners.">Versements automatiques de la pool vers les mineurs.</p>
     </div></div>
     <div class="table-scroll">
       <table>
-        <thead><tr><th>Date</th><th>Mineur</th><th class="r">Montant</th><th class="r">Transaction</th></tr></thead>
-        <tbody id="payments-body"><tr><td colspan="4" class="empty">Aucun paiement pour l'instant.</td></tr></tbody>
+        <thead><tr><th data-en="Date">Date</th><th data-en="Miner">Mineur</th><th class="r" data-en="Amount">Montant</th><th class="r" data-en="Transaction">Transaction</th></tr></thead>
+        <tbody id="payments-body"><tr><td colspan="4" class="empty" data-en="No payment yet.">Aucun paiement pour l'instant.</td></tr></tbody>
       </table>
     </div>
   </section>
 
   <section id="calcul" class="card">
     <div class="card-head"><div>
-      <h2>Calculateur de gains</h2>
-      <p class="muted">Gains moyens attendus au cours actuel. La chance fait varier fortement les gains d'un mois à l'autre.</p>
+      <h2 data-en="Earnings calculator">Calculateur de gains</h2>
+      <p class="muted" data-en="Average expected earnings at the current price. Luck makes earnings vary a lot from month to month.">Gains moyens attendus au cours actuel. La chance fait varier fortement les gains d'un mois à l'autre.</p>
     </div></div>
     <form class="calc" id="calc" onsubmit="return false">
-      <label>Taux de hash<span class="field"><input id="c-hash" type="number" min="0" step="0.1" value="5" inputmode="decimal"><em>TH/s</em></span></label>
-      <label>Consommation totale<span class="field"><input id="c-watt" type="number" min="0" step="1" value="80" inputmode="numeric"><em>W</em></span></label>
-      <label>Prix de l'électricité<span class="field"><input id="c-kwh" type="number" min="0" step="0.01" value="0" inputmode="decimal"><em>€/kWh</em></span></label>
+      <label><span data-en="Hashrate">Taux de hash</span><span class="field"><input id="c-hash" type="number" min="0" step="0.1" value="5" inputmode="decimal"><em>TH/s</em></span></label>
+      <label><span data-en="Total power draw">Consommation totale</span><span class="field"><input id="c-watt" type="number" min="0" step="1" value="80" inputmode="numeric"><em>W</em></span></label>
+      <label><span data-en="Electricity price">Prix de l'électricité</span><span class="field"><input id="c-kwh" type="number" min="0" step="0.01" value="0" inputmode="decimal"><em>€/kWh</em></span></label>
     </form>
     <div class="table-scroll">
       <table class="calc-table">
-        <thead><tr><th>Période</th><th class="r">DGB gagnés</th><th class="r hide-sm">Valeur</th><th class="r hide-sm">Électricité</th><th class="r">Bilan</th></tr></thead>
-        <tbody id="calc-body"><tr><td colspan="5" class="empty">En attente des données du réseau…</td></tr></tbody>
+        <thead><tr><th data-en="Period">Période</th><th class="r" data-en="DGB earned">DGB gagnés</th><th class="r hide-sm" data-en="Value">Valeur</th><th class="r hide-sm" data-en="Electricity">Électricité</th><th class="r" data-en="Net">Bilan</th></tr></thead>
+        <tbody id="calc-body"><tr><td colspan="5" class="empty" data-en="Waiting for network data…">En attente des données du réseau…</td></tr></tbody>
       </table>
     </div>
     <p class="note" id="calc-note"></p>
@@ -177,44 +178,45 @@
 
   <section id="alertes" class="card">
     <div class="card-head"><div>
-      <h2>Être prévenu</h2>
-      <p class="muted">Une notification sur votre téléphone quand la pool trouve un bloc et quand il est confirmé. Pour être prévenu quand <em>vos</em> machines s'arrêtent, utilisez votre canal personnel, indiqué dans « Mon mineur ».</p>
+      <h2 data-en="Get notified">Être prévenu</h2>
+      <p class="muted" data-en="A notification on your phone when the pool finds a block and when it is confirmed. To be warned when &lt;em&gt;your&lt;/em&gt; machines stop, use your personal channel, shown under “My miner”.">Une notification sur votre téléphone quand la pool trouve un bloc et quand il est confirmé. Pour être prévenu quand <em>vos</em> machines s'arrêtent, utilisez votre canal personnel, indiqué dans « Mon mineur ».</p>
     </div></div>
     <ol class="steps">
-      <li><b>Installez l'application gratuite ntfy.</b> Sur le Play Store ou l'App Store, sans créer de compte.</li>
-      <li><b>Abonnez-vous au canal de la pool.</b> Touchez « + » puis entrez ce nom :
-        <div class="copy" style="margin-top:10px"><code id="ntfy-topic">…</code><button type="button" id="ntfy-copy">Copier</button></div>
+      <li data-en="&lt;b&gt;Install the free ntfy app.&lt;/b&gt; From the Play Store or the App Store, no account needed."><b>Installez l'application gratuite ntfy.</b> Sur le Play Store ou l'App Store, sans créer de compte.</li>
+      <li><span data-en="<b>Subscribe to the pool channel.</b> Tap “+” then enter this name:"><b>Abonnez-vous au canal de la pool.</b> Touchez « + » puis entrez ce nom :</span>
+        <div class="copy" style="margin-top:10px"><code id="ntfy-topic">…</code><button type="button" id="ntfy-copy" data-en="Copy">Copier</button></div>
       </li>
-      <li><b>C'est tout.</b> Vous pouvez aussi suivre les alertes dans un navigateur : <a id="ntfy-link" href="#" target="_blank" rel="noopener">ouvrir le canal</a>.</li>
+      <li data-en="&lt;b&gt;That&#x27;s it.&lt;/b&gt; You can also follow alerts in a browser: &lt;a id=&quot;ntfy-link&quot; href=&quot;#&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;open the channel&lt;/a&gt;."><b>C'est tout.</b> Vous pouvez aussi suivre les alertes dans un navigateur : <a id="ntfy-link" href="#" target="_blank" rel="noopener">ouvrir le canal</a>.</li>
     </ol>
   </section>
 
   <section id="connexion" class="two">
     <div class="card">
-      <h2>Se connecter en 3 étapes</h2>
+      <h2 data-en="Connect in 3 steps">Se connecter en 3 étapes</h2>
       <ol class="steps">
-        <li><b>Une adresse DGB à vous.</b> Créez-la dans l'application Trust Wallet : ajoutez DigiByte (DGB), touchez « Recevoir » et copiez l'adresse affichée. Évitez une adresse de dépôt d'une plateforme d'échange.</li>
-        <li><b>Réglez votre machine.</b> Dans l'interface de l'ASIC, renseignez l'adresse de la pool ci-dessus, votre adresse DGB comme utilisateur suivie d'un point et d'un nom de machine (<code>D8k…xyz.salon</code>), et <code>x</code> en mot de passe.</li>
-        <li><b>Vérifiez ici.</b> Après une dizaine de minutes, votre adresse apparaît dans le tableau des mineurs.</li>
+        <li data-en="&lt;b&gt;A DGB address of your own.&lt;/b&gt; Create one in the Trust Wallet app: add DigiByte (DGB), tap “Receive” and copy the address shown. Avoid an exchange deposit address."><b>Une adresse DGB à vous.</b> Créez-la dans l'application Trust Wallet : ajoutez DigiByte (DGB), touchez « Recevoir » et copiez l'adresse affichée. Évitez une adresse de dépôt d'une plateforme d'échange.</li>
+        <li data-en="&lt;b&gt;Set up your machine.&lt;/b&gt; In the miner&#x27;s interface, enter the pool address above, your DGB address as username followed by a dot and a machine name (&lt;code&gt;D8k…xyz.livingroom&lt;/code&gt;), and &lt;code&gt;x&lt;/code&gt; as password."><b>Réglez votre machine.</b> Dans l'interface de l'ASIC, renseignez l'adresse de la pool ci-dessus, votre adresse DGB comme utilisateur suivie d'un point et d'un nom de machine (<code>D8k…xyz.salon</code>), et <code>x</code> en mot de passe.</li>
+        <li data-en="&lt;b&gt;Check here.&lt;/b&gt; After about ten minutes, your address appears in the miners table."><b>Vérifiez ici.</b> Après une dizaine de minutes, votre adresse apparaît dans le tableau des mineurs.</li>
       </ol>
     </div>
     <div class="card">
-      <h2>Comment sont partagés les gains ?</h2>
-      <details open><summary>Le principe (PPLNS)</summary><p>La pool garde en mémoire les dernières parts de travail envoyées par tout le monde. Quand un bloc est trouvé, sa récompense est divisée au prorata de ces parts : deux fois plus de hash, deux fois plus de DGB.</p></details>
-      <details><summary>Quand suis-je payé ?</summary><p>Quand un bloc trouvé est confirmé par le réseau, votre part est ajoutée à votre solde. Dès que ce solde atteint le minimum de paiement, la pool vous l'envoie automatiquement.</p></details>
-      <details><summary>Et si ma machine s'arrête ?</summary><p>Vos parts déjà envoyées comptent encore pour les prochains blocs, puis sortent peu à peu de la fenêtre de calcul. Miner de façon régulière est ce qui rapporte le plus.</p></details>
-      <details><summary>Où sont les DGB en attendant ?</summary><p>Entre la confirmation d'un bloc et le paiement, ils sont sur le portefeuille de la pool. Le paiement part automatiquement dès 10 DGB de solde, pour que les montants détenus par la pool restent faibles. Tous les paiements sont visibles ci-dessus, avec un lien vers la transaction.</p></details>
-      <details><summary>Puis-je miner avec une petite machine ?</summary><p>Oui, c'est le but de la pool. Un NerdQaxe ou un Bitaxe y est bienvenu : la difficulté s'adapte automatiquement à chaque machine, et ses parts comptent exactement comme celles d'une grosse machine, au prorata de sa puissance.</p></details>
+      <h2 data-en="How are earnings shared?">Comment sont partagés les gains ?</h2>
+      <details open><summary data-en="The principle (PPLNS)">Le principe (PPLNS)</summary><p data-en="The pool keeps track of the latest shares of work sent by everyone. When a block is found, its reward is split in proportion to these shares: twice the hashrate, twice the DGB.">La pool garde en mémoire les dernières parts de travail envoyées par tout le monde. Quand un bloc est trouvé, sa récompense est divisée au prorata de ces parts : deux fois plus de hash, deux fois plus de DGB.</p></details>
+      <details><summary data-en="When do I get paid?">Quand suis-je payé ?</summary><p data-en="When a block is confirmed by the network, your share is added to your balance. As soon as the balance reaches the payout threshold, the pool sends it to you automatically.">Quand un bloc trouvé est confirmé par le réseau, votre part est ajoutée à votre solde. Dès que ce solde atteint le minimum de paiement, la pool vous l'envoie automatiquement.</p></details>
+      <details><summary data-en="What if my machine stops?">Et si ma machine s'arrête ?</summary><p data-en="Shares you already sent still count for the next blocks, then gradually leave the calculation window. Mining steadily is what pays best.">Vos parts déjà envoyées comptent encore pour les prochains blocs, puis sortent peu à peu de la fenêtre de calcul. Miner de façon régulière est ce qui rapporte le plus.</p></details>
+      <details><summary data-en="Where are the DGB in the meantime?">Où sont les DGB en attendant ?</summary><p data-en="Between a block&#x27;s confirmation and the payout, they sit in the pool&#x27;s wallet. Payouts go out automatically from a 10 DGB balance, so the amounts held by the pool stay small. All payments are listed above, with a link to the transaction.">Entre la confirmation d'un bloc et le paiement, ils sont sur le portefeuille de la pool. Le paiement part automatiquement dès 10 DGB de solde, pour que les montants détenus par la pool restent faibles. Tous les paiements sont visibles ci-dessus, avec un lien vers la transaction.</p></details>
+      <details><summary data-en="Can I mine with a small machine?">Puis-je miner avec une petite machine ?</summary><p data-en="Yes, that&#x27;s what the pool is for. A NerdQaxe or Bitaxe is welcome: difficulty adapts automatically to each machine, and its shares count exactly like those of a big machine, in proportion to its power.">Oui, c'est le but de la pool. Un NerdQaxe ou un Bitaxe y est bienvenu : la difficulté s'adapte automatiquement à chaque machine, et ses parts comptent exactement comme celles d'une grosse machine, au prorata de sa puissance.</p></details>
     </div>
   </section>
 
 </main>
 
 <footer class="wrap foot">
-  <span>GTY POOL · pool DigiByte SHA-256 ouverte à tous<span id="contact-foot"></span></span>
-  <span>Moteur : <a href="https://github.com/blackmennewstyle/miningcore" rel="noopener">Miningcore</a> · <span id="updated">—</span></span>
+  <span><span data-en="GTY POOL · DigiByte SHA-256 pool open to everyone">GTY POOL · pool DigiByte SHA-256 ouverte à tous</span><span id="contact-foot"></span></span>
+  <span><span data-en="Engine:">Moteur :</span> <a href="https://github.com/blackmennewstyle/miningcore" rel="noopener">Miningcore</a> · <span id="updated">—</span></span>
 </footer>
 
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
