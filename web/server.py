@@ -90,6 +90,34 @@ def cached(key, ttl, fn):
     return value
 
 
+def node_rpc(method, params=()):
+    """Appel au nœud DigiByte ; renvoie le résultat, ou None en cas d'échec."""
+    if not RPC_URL:
+        return None
+    try:
+        body = json.dumps({"id": "gty", "method": method, "params": list(params)}).encode()
+        req = urllib.request.Request(RPC_URL, data=body, headers={"Content-Type": "application/json"})
+        token = base64.b64encode(f"{RPC_USER}:{RPC_PASSWORD}".encode()).decode()
+        req.add_header("Authorization", "Basic " + token)
+        with urllib.request.urlopen(req, timeout=8) as r:
+            return json.loads(r.read()).get("result")
+    except Exception:
+        return None
+
+
+def node_block_reward():
+    """Récompense du prochain bloc SHA-256 (DGB, frais compris), lue sur le nœud.
+
+    Miningcore n'indique la récompense qu'à partir du premier bloc confirmé de
+    la pool : avant, on la demande au nœud, comme Miningcore pour miner.
+    """
+    tpl = node_rpc("getblocktemplate", [{"rules": ["segwit"]}, "sha256d"])
+    try:
+        return float(tpl["coinbasevalue"]) / 1e8
+    except (TypeError, KeyError, ValueError):
+        return None
+
+
 def node_sync():
     """Avancement du téléchargement de la blockchain, lu sur le nœud (None si injoignable)."""
     if not RPC_URL:
@@ -276,7 +304,7 @@ def build_summary():
             "total_blocks": info.get("totalBlocks") or 0,
             "pending_blocks": info.get("totalPendingBlocks") or 0,
             "total_paid": info.get("totalPaid") or 0,
-            "block_reward": info.get("blockReward") or 0,
+            "block_reward": info.get("blockReward") or cached("reward", 600, node_block_reward) or 0,
             "effort": pool_effort(info, difficulty),
         },
         "network": {

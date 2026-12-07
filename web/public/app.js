@@ -226,8 +226,8 @@ function renderCalc() {
   const rows = [["Par jour", 1], ["Par mois", 30.4], ["Par an", 365]].map(([label, k]) => {
     const net = eurDay == null ? null : (eurDay - elecDay) * k;
     return `<tr><td>${label}</td><td class="r">${nf(dgbDay * k, k > 1 ? 0 : 1)} DGB</td>
-      <td class="r">${eurDay == null ? "—" : nf(eurDay * k, 2) + " €"}</td>
-      <td class="r">${elecDay ? "− " + nf(elecDay * k, 2) + " €" : "—"}</td>
+      <td class="r hide-sm">${eurDay == null ? "—" : nf(eurDay * k, 2) + " €"}</td>
+      <td class="r hide-sm">${elecDay ? "− " + nf(elecDay * k, 2) + " €" : "—"}</td>
       <td class="r ${net == null ? "" : net >= 0 ? "pos" : "neg"}">${net == null ? "—" : (net >= 0 ? "+ " : "− ") + nf(Math.abs(net), 2) + " €"}</td></tr>`;
   }).join("");
   $("calc-body").innerHTML = rows;
