@@ -685,7 +685,34 @@ def history_points(seconds, max_points=240):
     return [{"t": t, "v": v} for t, v in series]
 
 
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+       "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'")
+
+# Limite des recherches « Mon mineur » non mises en cache, par visiteur : évite
+# qu'un robot sollicite la base de la pool avec des milliers d'adresses.
+LOOKUP_LIMIT = 30          # recherches…
+LOOKUP_WINDOW = 60         # …par minute et par adresse IP
+_lookups = {}
+_lookups_lock = threading.Lock()
+
+
+def lookup_allowed(ip):
+    now = time.time()
+    with _lookups_lock:
+        if len(_lookups) > 5000:
+            _lookups.clear()
+        hits = [t for t in _lookups.get(ip, []) if now - t < LOOKUP_WINDOW]
+        if len(hits) >= LOOKUP_LIMIT:
+            _lookups[ip] = hits
+            return False
+        hits.append(now)
+        _lookups[ip] = hits
+        return True
+
+
 class Handler(SimpleHTTPRequestHandler):
+    server_version = "gty"
+    sys_version = ""
     def log_message(self, *args):
         pass
 
@@ -701,6 +728,11 @@ class Handler(SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Content-Security-Policy", CSP)
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        if self.headers.get("X-Forwarded-Proto") == "https":
+            self.send_header("Strict-Transport-Security", "max-age=31536000")
         if not self.path.startswith("/api/"):
             # pages et scripts : le navigateur revérifie à chaque visite, pour
             # recevoir tout de suite les mises à jour du site
@@ -719,6 +751,11 @@ class Handler(SimpleHTTPRequestHandler):
             addr = unquote(url.path[len("/api/miner/"):]).strip()
             if not ADDR_RE.match(addr):
                 return self.send_json({"error": "adresse invalide"}, 400)
+            with _cache_lock:
+                fresh = "miner:" + addr in _cache and time.time() - _cache["miner:" + addr][0] < 10
+            client = (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+            if not fresh and not lookup_allowed(client):
+                return self.send_json({"error": "trop de recherches, réessayez dans une minute"}, 429)
             detail = cached("miner:" + addr, 10, lambda: build_miner(addr))
             if detail is None:
                 return self.send_json({"error": "mineur introuvable"}, 404)

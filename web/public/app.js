@@ -274,6 +274,7 @@ function renderCalc() {
     (real ? L(" La ligne « Réel » reprend les gains effectifs de la pool sur la période, ramenés à ce taux de hash.", " The “Actual” row shows the pool's real earnings over the period, scaled to this hashrate.") :
       L(" Une ligne « Réel » apparaîtra avec les gains effectifs de la pool dès le premier bloc confirmé.", " An “Actual” row with the pool's real earnings will appear after the first confirmed block."));
 }
+$("calc").addEventListener("submit", (e) => e.preventDefault());
 // Les valeurs saisies sont mémorisées sur cet appareil d'une visite à l'autre.
 ["c-hash", "c-watt", "c-kwh"].forEach((id) => {
   const input = $(id);
