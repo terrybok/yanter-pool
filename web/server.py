@@ -269,6 +269,7 @@ def build_summary():
         return {"now": int(time.time()), "online": False, "syncing": bool(sync and sync["syncing"]),
                 "sync": sync, "config": config, "pool": None, "price_eur": cached("price", 600, dgb_price),
         "alerts": {"topic": ntfy_topic(), "url": f"{NTFY_SERVER}/{ntfy_topic()}"},
+        "contact": os.environ.get("CONTACT", ""),
                 "network": None, "miners": [], "blocks": [], "payments": []}
 
     names = miner_names()
@@ -322,6 +323,7 @@ def build_summary():
         "sync": sync,
         "price_eur": cached("price", 600, dgb_price),
         "alerts": {"topic": ntfy_topic(), "url": f"{NTFY_SERVER}/{ntfy_topic()}"},
+        "contact": os.environ.get("CONTACT", ""),
         "config": config,
         "pool": {
             "hashrate": stats.get("poolHashrate") or 0,
@@ -389,6 +391,7 @@ def build_miner(addr):
         "alerts_topic": personal_topic(addr),
         "price_eur": cached("price", 600, dgb_price),
         "alerts": {"topic": ntfy_topic(), "url": f"{NTFY_SERVER}/{ntfy_topic()}"},
+        "contact": os.environ.get("CONTACT", ""),
         "workers": workers,
         "payments": payments,
     }
@@ -488,14 +491,14 @@ def check_workers():
             label = worker or "(sans nom)"
             if rate > 0:
                 if not s["online"] and not first:
-                    for topic in (None, personal_topic(addr)):
+                    for topic in (personal_topic(addr),):  # seulement le canal du mineur concerné
                         notify(f"Machine de retour : {label} ({owner})",
                                "Elle mine de nouveau sur la pool.", "white_check_mark", "default", topic)
                 s = {"online": True, "last": now}
             elif s["online"] and now - s["last"] > OFFLINE_AFTER:
                 if not first:
                     minutes = int((now - s["last"]) // 60)
-                    for topic in (None, personal_topic(addr)):
+                    for topic in (personal_topic(addr),):  # seulement le canal du mineur concerné
                         notify(f"Machine arrêtée : {label} ({owner})",
                                f"Aucune part reçue depuis {minutes} minutes. Vérifiez son alimentation, "
                                "sa connexion Internet ou ses réglages.", "warning", "high", topic)

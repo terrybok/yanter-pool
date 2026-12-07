@@ -2,8 +2,8 @@
 
 G, T, Y : la pool de Geoffroy, Terry et Yann.
 
-Pool privée pour miner du DGB (algorithme SHA-256) entre amis, gains partagés
-au prorata du taux de hash. Pensée pour de petites machines type NerdQaxe++.
+Pool DigiByte (algorithme SHA-256) ouverte à tous, gains partagés au prorata
+du taux de hash. Pensée pour les petites machines type NerdQaxe++ ou Bitaxe.
 
 | Brique | Rôle |
 |---|---|

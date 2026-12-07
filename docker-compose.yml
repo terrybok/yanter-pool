@@ -88,6 +88,7 @@ services:
       STRATUM_HOST: ${DOMAIN:-}
       STRATUM_PORT: "3333"
       MINER_NAMES: ${MINER_NAMES:-}
+      CONTACT: ${CONTACT:-}
     volumes:
       - ./data/web:/data
 

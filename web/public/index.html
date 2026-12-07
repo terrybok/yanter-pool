@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="gty-version" content="2026-12-07-cle-github">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GTY POOL — Minage DigiByte entre amis</title>
-<meta name="description" content="GTY POOL, pool de minage DigiByte (SHA-256) entre amis. Gains partagés au prorata du taux de hash (PPLNS).">
+<title>GTY POOL — Pool de minage DigiByte SHA-256</title>
+<meta name="description" content="GTY POOL, pool de minage DigiByte (SHA-256) ouverte à tous et pensée pour les petits mineurs (NerdQaxe, Bitaxe…). Gains partagés au prorata du travail (PPLNS), paiement automatique.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e1013'/%3E%3Cpath d='M22.5 11A8 8 0 1 0 24 17h-7' stroke='%23c8f04a' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -53,7 +53,7 @@
     <div>
       <p class="eyebrow">DigiByte · SHA-256 · PPLNS</p>
       <h1>On mine ensemble,<br>on partage au hash près.</h1>
-      <p class="lead">GTY POOL est une pool privée. Quand un bloc tombe, la récompense est répartie <strong>selon le travail fourni par chacun</strong>, puis versée automatiquement sur votre adresse DGB.</p>
+      <p class="lead">GTY POOL est une pool DigiByte <strong>ouverte à tous</strong>, pensée pour les petits mineurs : NerdQaxe, Bitaxe ou ASIC. Quand un bloc tombe, la récompense est répartie <strong>selon le travail fourni par chacun</strong>, puis versée automatiquement sur votre adresse DGB. Pas d'inscription : votre adresse suffit.</p>
     </div>
     <div class="card connect">
       <p class="label">Adresse de la pool (Stratum Host)</p>
@@ -101,7 +101,7 @@
   <section id="mineurs" class="card">
     <div class="card-head">
       <div>
-        <h2>Qui mine quoi</h2>
+        <h2>Mineurs de la pool</h2>
         <p class="muted">Les gains suivent la part de chacun dans le travail fourni (moyenne sur 24 h).</p>
       </div>
     </div>
@@ -178,7 +178,7 @@
   <section id="alertes" class="card">
     <div class="card-head"><div>
       <h2>Être prévenu</h2>
-      <p class="muted">Une notification sur votre téléphone quand la pool trouve un bloc, quand il est confirmé, et quand une machine s'arrête de miner.</p>
+      <p class="muted">Une notification sur votre téléphone quand la pool trouve un bloc et quand il est confirmé. Pour être prévenu quand <em>vos</em> machines s'arrêtent, utilisez votre canal personnel, indiqué dans « Mon mineur ».</p>
     </div></div>
     <ol class="steps">
       <li><b>Installez l'application gratuite ntfy.</b> Sur le Play Store ou l'App Store, sans créer de compte.</li>
@@ -203,14 +203,16 @@
       <details open><summary>Le principe (PPLNS)</summary><p>La pool garde en mémoire les dernières parts de travail envoyées par tout le monde. Quand un bloc est trouvé, sa récompense est divisée au prorata de ces parts : deux fois plus de hash, deux fois plus de DGB.</p></details>
       <details><summary>Quand suis-je payé ?</summary><p>Quand un bloc trouvé est confirmé par le réseau, votre part est ajoutée à votre solde. Dès que ce solde atteint le minimum de paiement, la pool vous l'envoie automatiquement.</p></details>
       <details><summary>Et si ma machine s'arrête ?</summary><p>Vos parts déjà envoyées comptent encore pour les prochains blocs, puis sortent peu à peu de la fenêtre de calcul. Miner de façon régulière est ce qui rapporte le plus.</p></details>
-      <details><summary>Où sont les DGB en attendant ?</summary><p>Sur le portefeuille de la pool, hébergé sur notre serveur. C'est la différence avec une pool qui paie directement dans le bloc : la confiance entre nous fait partie du jeu.</p></details>
+      <details><summary>Où sont les DGB en attendant ?</summary><p>Entre la confirmation d'un bloc et le paiement, ils sont sur le portefeuille de la pool. Le paiement part automatiquement dès 10 DGB de solde, pour que les montants détenus par la pool restent faibles. Tous les paiements sont visibles ci-dessus, avec un lien vers la transaction.</p></details>
+      <details><summary>Puis-je miner avec une petite machine ?</summary><p>Oui, c'est le but de la pool. Un NerdQaxe ou un Bitaxe y est bienvenu : la difficulté s'adapte automatiquement à chaque machine, et ses parts comptent exactement comme celles d'une grosse machine, au prorata de sa puissance.</p></details>
+      <details><summary>Qui gère la pool ?</summary><p>GTY POOL est gérée bénévolement par trois mineurs, Geoffroy, Terry et Yann, sur un serveur en Europe. Le moteur est le logiciel libre Miningcore, avec un nœud DigiByte complet.<span id="contact-faq"></span></p></details>
     </div>
   </section>
 
 </main>
 
 <footer class="wrap foot">
-  <span>GTY POOL · Geoffroy, Terry et Yann · pool privée DigiByte</span>
+  <span>GTY POOL · pool DigiByte SHA-256 ouverte à tous<span id="contact-foot"></span></span>
   <span>Moteur : <a href="https://github.com/blackmennewstyle/miningcore" rel="noopener">Miningcore</a> · <span id="updated">—</span></span>
 </footer>
 

@@ -149,6 +149,13 @@ function render(d) {
   renderPayments(d);
   calcData = d;
   renderCalc();
+  if (d.contact) {
+    const c = d.contact.trim();
+    const href = /^https:\/\//.test(c) ? c : /^[^@\s]+@[^@\s]+$/.test(c) ? `mailto:${c}` : null;
+    const link = href ? `<a href="${esc(href)}" rel="noopener">${esc(c.replace(/^https:\/\//, ""))}</a>` : esc(c);
+    $("contact-foot").innerHTML = ` · contact : ${link}`;
+    $("contact-faq").innerHTML = ` Une question, un souci ? Contact : ${link}.`;
+  }
   if (d.alerts) {
     $("ntfy-topic").textContent = d.alerts.topic;
     $("ntfy-link").href = d.alerts.url;
