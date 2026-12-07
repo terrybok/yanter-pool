@@ -228,7 +228,7 @@ function renderCalc() {
     return `<tr><td>${label}</td><td class="r">${nf(dgbDay * k, k > 1 ? 0 : 1)} DGB</td>
       <td class="r hide-sm">${eurDay == null ? "—" : nf(eurDay * k, 2) + " €"}</td>
       <td class="r hide-sm">${elecDay ? "− " + nf(elecDay * k, 2) + " €" : "—"}</td>
-      <td class="r ${net == null ? "" : net >= 0 ? "pos" : "neg"}">${net == null ? "—" : (net >= 0 ? "+ " : "− ") + nf(Math.abs(net), 2) + " €"}</td></tr>`;
+      <td class="r ${net == null ? "" : net >= 0 ? "pos" : "neg"}">${net == null ? "—" : (net >= 0 ? "+ " : "− ") + nf(Math.abs(net), 2) + " €"}<small class="show-sm">${eurDay == null ? "" : `${nf(eurDay * k, 2)} € − ${nf(elecDay * k, 2)} € d'électricité`}</small></td></tr>`;
   }).join("");
   let realRow = "";
   const real = d.real;

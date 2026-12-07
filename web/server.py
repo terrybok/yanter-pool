@@ -610,6 +610,10 @@ class Handler(SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
+        if not self.path.startswith("/api/"):
+            # pages et scripts : le navigateur revérifie à chaque visite, pour
+            # recevoir tout de suite les mises à jour du site
+            self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 
     def do_GET(self):
