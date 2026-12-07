@@ -230,12 +230,26 @@ function renderCalc() {
       <td class="r hide-sm">${elecDay ? "− " + nf(elecDay * k, 2) + " €" : "—"}</td>
       <td class="r ${net == null ? "" : net >= 0 ? "pos" : "neg"}">${net == null ? "—" : (net >= 0 ? "+ " : "− ") + nf(Math.abs(net), 2) + " €"}</td></tr>`;
   }).join("");
-  $("calc-body").innerHTML = rows;
+  let realRow = "";
+  const real = d.real;
+  if (real && hash > 0) {
+    const dgbReal = real.dgb_per_th_day * (hash / 1e12) * (1 - fee) * 30.4;
+    const gap = dgbDay > 0 ? (dgbReal / (dgbDay * 30.4) - 1) * 100 : null;
+    const netReal = price ? dgbReal * price - elecDay * 30.4 : null;
+    realRow = `<tr class="real-row"><td>Réel, par mois<small>${nf(real.blocks)} bloc(s) en ${nf(real.days, 0)} j${gap == null ? "" : ` · ${gap >= 0 ? "+" : "−"}\u00a0${nf(Math.abs(gap), 0)}\u00a0% ${gap >= 0 ? "de chance" : "de malchance"}`}</small></td>
+      <td class="r">${nf(dgbReal, 0)} DGB</td>
+      <td class="r hide-sm">${price ? nf(dgbReal * price, 2) + " €" : "—"}</td>
+      <td class="r hide-sm">${elecDay ? "− " + nf(elecDay * 30.4, 2) + " €" : "—"}</td>
+      <td class="r ${netReal == null ? "" : netReal >= 0 ? "pos" : "neg"}">${netReal == null ? "—" : (netReal >= 0 ? "+ " : "− ") + nf(Math.abs(netReal), 2) + " €"}</td></tr>`;
+  }
+  $("calc-body").innerHTML = rows + realRow;
   const days = blocksPerDay > 0 ? 1 / blocksPerDay : null;
   const [n, u] = days ? duration(days * 86400) : ["—", ""];
   $("calc-note").textContent = `Base : difficulté ${nf(d.network.difficulty / 1e6)} M, ${nf(d.pool.block_reward, 0)} DGB par bloc` +
     (price ? `, 1 DGB = ${nf(price, 4)} €` : ", cours indisponible") + (fee ? `, frais de pool ${nf(fee * 100, 1)} %` : "") +
-    (days ? `. Seule, cette puissance trouverait en moyenne un bloc tous les ${n} ${u}.` : ".");
+    (days ? `. Seule, cette puissance trouverait en moyenne un bloc tous les ${n} ${u}.` : ".") +
+    (real ? " La ligne « Réel » reprend les gains effectifs de la pool sur la période, ramenés à ce taux de hash." :
+      " Une ligne « Réel » apparaîtra avec les gains effectifs de la pool dès le premier bloc confirmé.");
 }
 ["c-hash", "c-watt", "c-kwh"].forEach((id) => $(id).addEventListener("input", renderCalc));
 
@@ -361,6 +375,7 @@ async function lookup(addr, fromUser = false) {
       <div><p class="label">Solde en attente</p><p class="num">${nf(u.pending, 2)}<small>DGB</small></p><p class="sub">${eur(u.pending)}</p></div>
       <div><p class="label">Déjà payé</p><p class="num">${nf(u.paid, 2)}<small>DGB</small></p><p class="sub">${eur(u.paid)}</p></div>
       <div><p class="label">Dernier paiement</p><p class="num" style="font-size:17px;white-space:normal">${ago(u.last_payment, now)}</p><p class="sub">${u.blocks ? `${nf(u.blocks)} bloc(s) trouvé(s) par vos machines` : ""}</p></div>
+      <div><p class="label">Gagné sur 30 jours</p><p class="num">${nf(u.earned_30d || 0, 2)}<small>DGB</small></p><p class="sub">${eur(u.earned_30d) || (u.earned_30d ? "" : "en attente du premier bloc")}</p></div>
     </div>
     <p class="note">Votre taux de hash sur 24 heures${u.effort != null ? ` · effort personnel depuis le dernier bloc : ${nf(u.effort * 100, 1)} %` : ""}</p>
     <div class="chart" id="miner-chart" style="height:190px"></div>

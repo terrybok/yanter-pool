@@ -229,6 +229,32 @@ def legacy_difficulty(current):
     return _legacy_diff["v"]
 
 
+REAL_WINDOW = 30 * 86400
+
+
+def pool_real_results():
+    """DGB réellement gagnés par la pool sur 30 jours, ramenés à 1 TH/s et par jour.
+
+    Récompenses des blocs confirmés de la période, divisées par le taux de hash
+    moyen relevé sur la même période. None tant qu'aucun bloc n'est confirmé.
+    """
+    blocks = mc("/blocks?pageSize=100") or []
+    now = time.time()
+    with _hist_lock:
+        pts = [p for p in history if p["t"] >= now - REAL_WINDOW]
+    if len(pts) < 60:
+        return None
+    start = pts[0]["t"]
+    reward = sum(b.get("reward") or 0 for b in blocks
+                 if b.get("status") == "confirmed" and (ts(b.get("created")) or 0) >= start)
+    count = sum(1 for b in blocks if b.get("status") == "confirmed" and (ts(b.get("created")) or 0) >= start)
+    avg_th = sum(p.get("v", 0) for p in pts) / len(pts) / 1e12
+    days = (now - start) / 86400
+    if not count or avg_th <= 0 or days <= 0:
+        return None
+    return {"dgb_per_th_day": reward / avg_th / days, "blocks": count, "days": days, "avg_th": avg_th}
+
+
 def build_summary():
     sync = cached("sync", 15, node_sync)
     if sync and sync["syncing"]:
@@ -316,6 +342,7 @@ def build_summary():
         },
         "miners": miners,
         "blocks": blocks,
+        "real": cached("real", 300, pool_real_results),
         "payments": payments,
     }
 
@@ -352,6 +379,9 @@ def build_miner(addr):
         "pending": d.get("pendingBalance") or 0,
         "paid": d.get("totalPaid") or 0,
         "paid_today": d.get("todayPaid") or 0,
+        "earned_30d": sum((e.get("amount") or 0) for e in
+                          (mc(f"/miners/{quote(addr)}/earnings/daily?pageSize=30") or [])
+                          if (ts(e.get("date")) or 0) >= time.time() - REAL_WINDOW),
         "last_payment": ts(d.get("lastPayment")),
         "blocks": (d.get("totalConfirmedBlocks") or 0) + (d.get("totalPendingBlocks") or 0),
         "effort": d.get("minerEffort"),

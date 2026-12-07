@@ -225,3 +225,6 @@ td a.miner-link:hover .addr { color: var(--ink); }
 .neg { color: var(--bad); }
 @media (max-width: 560px) { .calc { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .hide-sm { display: none; } table.calc-table { min-width: 0; } }
+tr.real-row td { border-top: 1px solid var(--line); }
+tr.real-row small { display: block; color: var(--ink-3); font-size: 12px; margin-top: 2px; white-space: normal; }
+.mini { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }

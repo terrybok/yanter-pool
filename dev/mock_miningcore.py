@@ -105,6 +105,8 @@ class Handler(BaseHTTPRequestHandler):
             body = blocks
         elif path == base + "/payments":
             body = payments
+        elif path.startswith(base + "/miners/") and path.endswith("/earnings/daily"):
+            body = [{"date": iso(now - timedelta(days=i)), "amount": 30.0 + i} for i in range(40)] if path.split("/")[5] in MINERS else []
         elif path.startswith(base + "/miners/") and path.endswith("/payments"):
             body = [p for p in payments if p["address"] == path.split("/")[5]]
         elif path.startswith(base + "/miners/"):
