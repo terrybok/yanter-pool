@@ -86,6 +86,23 @@ function tickCountdown() {
 }
 setInterval(tickCountdown, 1000);
 
+/* ── badges ── */
+const BADGES = {
+  fondateur:        ["🌱", "Fondateur", "Parmi les trois premiers mineurs de la pool"],
+  premier_bloc:     ["🧱", "Premier bloc", "A trouvé un bloc pour la pool"],
+  chasseur:         ["⛏️", "Chasseur de blocs", "A trouvé 5 blocs"],
+  coup_de_chance:   ["🍀", "Coup de chance", "A trouvé un bloc avec moins de 50 % d'effort"],
+  serie_24h:        ["⏱️", "24 h sans coupure", "A miné 24 heures d'affilée"],
+  serie_7j:         ["🔋", "7 jours sans coupure", "A miné 7 jours d'affilée"],
+  serie_30j:        ["🏆", "30 jours sans coupure", "A miné 30 jours d'affilée"],
+  flotte:           ["🖥️", "Flotte", "Au moins 2 machines en ligne en même temps"],
+  moteur:           ["🚀", "Moteur de la pool", "Plus gros taux de hash de la pool en ce moment"],
+  premier_paiement: ["💰", "Premier paiement", "A reçu un premier paiement de la pool"],
+};
+const ALL_BADGES = ["fondateur", "premier_bloc", "chasseur", "coup_de_chance", "serie_24h", "serie_7j", "serie_30j", "flotte", "moteur", "premier_paiement"];
+const badgeChips = (ids) => (ids || []).filter((id) => BADGES[id])
+  .map((id) => `<span class="badge" title="${esc(BADGES[id][1] + " : " + BADGES[id][2])}" aria-label="${esc(BADGES[id][1])}">${BADGES[id][0]}</span>`).join("");
+
 /* ── rendu principal ── */
 function render(d) {
   const cfg = d.config;
@@ -177,7 +194,7 @@ function renderMiners(d) {
   }
 
   $("miners-body").innerHTML = miners.length ? miners.map((m) => `<tr>
-      <td><i class="sw" style="background:${colors[m.address]}"></i><a class="miner-link" href="?adresse=${encodeURIComponent(m.address)}#mon-mineur" title="Voir les statistiques de ce mineur">${who(m.name, m.address)}</a></td>
+      <td><i class="sw" style="background:${colors[m.address]}"></i><a class="miner-link" href="?adresse=${encodeURIComponent(m.address)}#mon-mineur" title="Voir les statistiques de ce mineur">${who(m.name, m.address)}</a><span class="badges">${badgeChips(m.badges)}</span></td>
       <td class="r">${hashText(m.hashrate)}</td>
       <td class="r">${total > 0 ? nf((m.hashrate / total) * 100, 1) + " %" : "—"}</td>
       <td class="r">${dgb(m.pending)}${eurSmall(m.pending)}</td>
@@ -402,6 +419,12 @@ async function lookup(addr, fromUser = false) {
           <td><span class="tag ${w.hashrate > 0 ? "confirmed" : "idle"}">${w.hashrate > 0 ? "En ligne" : "Inactive"}</span></td>
           <td class="r">${hashText(w.hashrate)}</td><td class="r">${hashText(w.hashrate_24h)}</td></tr>`).join("") || '<tr><td colspan="4" class="empty">Aucune machine en ligne en ce moment.</td></tr>'}</tbody>
     </table></div>
+    <p class="note">Vos badges${u.streak_days >= 0.04 ? ` · série en cours : ${nf(u.streak_days, u.streak_days < 10 ? 1 : 0)} jour(s) sans coupure` : ""}</p>
+    <div class="badge-grid">${ALL_BADGES.map((id) => {
+      const [icon, name, desc] = BADGES[id];
+      const won = (u.badges || []).includes(id);
+      return `<div class="badge-card${won ? " won" : ""}"><span class="badge-icon" aria-hidden="true">${icon}</span><span><b>${esc(name)}</b><small>${esc(desc)}</small></span><span class="sr">${won ? "obtenu" : "pas encore obtenu"}</span></div>`;
+    }).join("")}</div>
     <p class="note">Alertes pour vos machines uniquement : abonnez-vous dans ntfy au canal <code>${esc(u.alerts_topic || "")}</code></p>
     ${u.payments.length ? `<p class="note">Vos derniers paiements</p><div class="table-scroll"><table>
       <thead><tr><th>Date</th><th class="r">Montant</th><th class="r">Transaction</th></tr></thead>

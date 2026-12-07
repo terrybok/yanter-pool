@@ -293,6 +293,10 @@ def build_summary():
             "paid": detail.get("totalPaid") or 0,
         })
     miners.sort(key=lambda m: -m["hashrate"])
+    all_blocks = cached("blocks100", 60, lambda: mc("/blocks?pageSize=100") or [])
+    top = miners[0]["address"] if len(miners) >= 2 and miners[0]["hashrate"] > 0 else None
+    for m in miners:
+        m["badges"] = miner_badges(m["address"], all_blocks, top, m["paid"])
 
     blocks = [{
         "height": b.get("blockHeight"),
@@ -389,6 +393,9 @@ def build_miner(addr):
         "effort": d.get("minerEffort"),
         "history": history,
         "alerts_topic": personal_topic(addr),
+        "badges": miner_badges(addr, cached("blocks100", 60, lambda: mc("/blocks?pageSize=100") or []),
+                               top_miner(), d.get("totalPaid") or 0),
+        "streak_days": streak_days(addr),
         "price_eur": cached("price", 600, dgb_price),
         "alerts": {"topic": ntfy_topic(), "url": f"{NTFY_SERVER}/{ntfy_topic()}"},
         "contact": os.environ.get("CONTACT", ""),
@@ -461,6 +468,84 @@ def notify(title, message, tags, priority="high", topic=None):
 
 
 WORKER_STATE = DATA_DIR / "workers.json"
+UPTIME_STATE = DATA_DIR / "miners.json"
+_uptime = {"v": None}
+
+
+def uptime_state():
+    """Par mineur : première apparition, début de la série sans coupure, dernier signe de vie."""
+    if _uptime["v"] is None:
+        try:
+            _uptime["v"] = json.loads(UPTIME_STATE.read_text())
+        except (OSError, ValueError):
+            _uptime["v"] = {}
+    return _uptime["v"]
+
+
+def update_uptime(addr, online_workers, now):
+    st = uptime_state()
+    m = st.setdefault(addr, {"first": now, "since": None, "last": 0, "max_workers": 0})
+    if online_workers > 0:
+        if not m["since"] or now - m["last"] > OFFLINE_AFTER:
+            m["since"] = now  # nouvelle série après une coupure de plus de 15 minutes
+        m["last"] = now
+        m["max_workers"] = max(m.get("max_workers", 0), online_workers)
+        m["online_workers"] = online_workers
+    else:
+        m["online_workers"] = 0
+
+
+def save_uptime():
+    try:
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        UPTIME_STATE.write_text(json.dumps(uptime_state()))
+    except OSError:
+        pass
+
+
+def top_miner():
+    """Adresse du plus gros taux de hash, s'il y a au moins deux mineurs."""
+    miners = cached("miners", 60, lambda: mc(f"/miners?pageSize={MAX_MINERS}") or [])
+    ranked = sorted(miners, key=lambda m: -(m.get("hashrate") or 0))
+    return ranked[0].get("miner") if len(ranked) >= 2 and (ranked[0].get("hashrate") or 0) > 0 else None
+
+
+def streak_days(addr):
+    m = uptime_state().get(addr) or {}
+    if not m.get("since") or time.time() - m.get("last", 0) > OFFLINE_AFTER:
+        return 0
+    return (time.time() - m["since"]) / 86400
+
+
+def miner_badges(addr, blocks, top_addr=None, paid=0):
+    """Badges gagnés par un mineur (identifiants ; libellés et explications côté page)."""
+    now = time.time()
+    mine = [b for b in blocks if b.get("miner") == addr and b.get("status") != "orphaned"]
+    m = uptime_state().get(addr) or {}
+    streak = (now - m["since"]) if m.get("since") and now - m.get("last", 0) <= OFFLINE_AFTER else 0
+    founders = sorted(uptime_state().items(), key=lambda kv: kv[1].get("first", now))[:3]
+    badges = []
+    if any(a == addr for a, _ in founders):
+        badges.append("fondateur")
+    if mine:
+        badges.append("premier_bloc")
+    if len(mine) >= 5:
+        badges.append("chasseur")
+    if any(b.get("effort") is not None and b["effort"] < 0.5 for b in mine):
+        badges.append("coup_de_chance")
+    if streak >= 30 * 86400:
+        badges.append("serie_30j")
+    elif streak >= 7 * 86400:
+        badges.append("serie_7j")
+    elif streak >= 86400:
+        badges.append("serie_24h")
+    if m.get("online_workers", 0) >= 2:
+        badges.append("flotte")
+    if top_addr == addr:
+        badges.append("moteur")
+    if paid > 0:
+        badges.append("premier_paiement")
+    return badges
 OFFLINE_AFTER = 15 * 60  # une machine sans part depuis 15 minutes est considérée arrêtée
 
 
@@ -504,8 +589,11 @@ def check_workers():
                                "sa connexion Internet ou ses réglages.", "warning", "high", topic)
                 s["online"] = False
             state[key] = s
+        online = sum(1 for w in perf.values() if (w.get("hashrate") or 0) > 0)
+        update_uptime(addr, online, now)
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     WORKER_STATE.write_text(json.dumps(state))
+    save_uptime()
 
 
 def check_blocks():
