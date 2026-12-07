@@ -257,7 +257,18 @@ function renderCalc() {
     (real ? " La ligne « Réel » reprend les gains effectifs de la pool sur la période, ramenés à ce taux de hash." :
       " Une ligne « Réel » apparaîtra avec les gains effectifs de la pool dès le premier bloc confirmé.");
 }
-["c-hash", "c-watt", "c-kwh"].forEach((id) => $(id).addEventListener("input", renderCalc));
+// Les valeurs saisies sont mémorisées sur cet appareil d'une visite à l'autre.
+["c-hash", "c-watt", "c-kwh"].forEach((id) => {
+  const input = $(id);
+  try {
+    const saved = localStorage.getItem("gty-" + id);
+    if (saved !== null && saved !== "" && !isNaN(parseFloat(saved))) input.value = saved;
+  } catch { /* stockage indisponible : valeurs par défaut */ }
+  input.addEventListener("input", () => {
+    try { localStorage.setItem("gty-" + id, input.value); } catch { /* sans gravité */ }
+    renderCalc();
+  });
+});
 
 function renderBlocks(d) {
   renderLuck(d);
