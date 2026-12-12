@@ -1,34 +1,38 @@
-# YANTER — pool de minage Bitcoin Cash
+# GTY POOL — pool de minage DigiByte
 
-Pool privée pour miner du BCH entre amis, gains partagés au prorata du taux de hash.
+G, T, Y : la pool de Geoffroy, Terry et Yann.
+
+Pool DigiByte (algorithme SHA-256) ouverte à tous, gains partagés au prorata
+du taux de hash. Pensée pour les petites machines type NerdQaxe++ ou Bitaxe.
 
 | Brique | Rôle |
 |---|---|
-| `node` | Nœud Bitcoin Cash (BCHN). Télécharge la blockchain et fournit les blocs à miner. |
-| `pool` | Moteur [asicseer-pool](https://github.com/cculianu/asicseer-pool) 1.5.4 (GPLv3), paiement SPLNS. |
-| `web` | Le site YANTER : tableau de bord, mineurs, blocs, guide de connexion. |
+| `node` | Nœud DigiByte Core. Télécharge la blockchain, fournit les blocs à miner, détient le portefeuille de la pool. |
+| `db` | Base PostgreSQL : parts, soldes, blocs, paiements. |
+| `miningcore` | Moteur de pool [Miningcore](https://github.com/blackmennewstyle/miningcore) (licence MIT), partage PPLNS. |
+| `web` | Le site GTY POOL : tableau de bord, mineurs, soldes, blocs, paiements, guide de connexion. |
 | `caddy` | HTTPS automatique devant le site. |
 
-## Comment les gains sont partagés (SPLNS)
+La version Bitcoin Cash d'origine (asicseer-pool, SPLNS) est conservée dans la branche `bch`.
 
-SPLNS est une variante de PPLNS. La pool retient les dernières parts de travail
-de chacun (fenêtre de 5 × la difficulté du réseau). Quand un bloc est trouvé,
-la récompense est répartie au prorata de ces parts et **payée directement dans
-le bloc**, sur l'adresse BCH que chaque mineur utilise comme identifiant.
-La pool ne détient jamais l'argent de personne.
+## Comment les gains sont partagés (PPLNS)
 
-- Un paiement n'a lieu que lorsqu'un bloc est trouvé.
-- Il est dépensable après 100 confirmations (environ 17 h).
-- Les parts trop petites pour être payées sont reportées sur le bloc suivant.
+La pool retient les dernières parts de travail de chacun. Quand un bloc est
+trouvé puis confirmé par le réseau, sa récompense est répartie au prorata de
+ces parts et ajoutée au **solde** de chaque mineur. Dès qu'un solde atteint
+le minimum (`MIN_PAYMENT`, 10 DGB par défaut), la pool l'envoie
+automatiquement sur l'adresse DGB du mineur.
+
+**Important :** entre le bloc et le paiement, les DGB sont sur le portefeuille
+de la pool, sur le serveur. Celui qui administre le serveur en a la garde.
 
 ## Ce qu'il faut
 
-- Un **serveur VPS** Linux (Ubuntu ou Debian) : 4 cœurs, 8 Go de RAM, SSD de
-  300 Go ou plus (la blockchain BCH pèse de l'ordre de 200 à 250 Go ; vérifiez
-  la taille actuelle avant de louer). Un hébergement web mutualisé ne convient pas.
-- Un **nom de domaine** dont l'enregistrement A pointe vers l'IP du serveur.
-- Une **adresse BCH** à vous pour la pool (frais éventuels et poussières).
-- Ports ouverts : `80` et `443` (site), `3333` (mineurs), `8333` (réseau BCH, facultatif).
+- Un **serveur VPS** Ubuntu 24.04 : 2 cœurs, 8 Go de RAM, 100 Go de disque
+  (la blockchain DigiByte pèse environ 40 Go). Un hébergement web mutualisé ne convient pas.
+- Facultatif : un **nom de domaine** dont l'enregistrement A pointe vers l'IP du serveur
+  (site en HTTPS). Sans domaine, le site est servi en HTTP sur l'adresse IP.
+- Ports ouverts : `80` et `443` (site), `3333` (mineurs), `12024` (réseau DigiByte, facultatif).
 
 ## Installation
 
@@ -38,7 +42,13 @@ Sur le serveur, installez Docker :
 curl -fsSL https://get.docker.com | sh
 ```
 
-Copiez ce dossier sur le serveur, puis à l'intérieur :
+Récupérez le projet :
+
+```bash
+git clone https://github.com/terrybok/yanter-pool && cd yanter-pool
+```
+
+Créez la configuration :
 
 ```bash
 cp .env.example .env
@@ -48,83 +58,98 @@ cp .env.example .env
 nano .env
 ```
 
-Remplissez `DOMAIN`, `POOL_BCH_ADDRESS` et `RPC_PASSWORD` (un mot de passe long
-et aléatoire). Puis lancez tout :
+Remplissez `RPC_PASSWORD` et `DB_PASSWORD` (deux mots de passe longs et
+aléatoires), et `DOMAIN` si vous avez un nom de domaine. Laissez
+`POOL_DGB_ADDRESS` vide. Puis lancez tout :
 
 ```bash
 docker compose up -d --build
 ```
 
-Le nœud commence à télécharger la blockchain : comptez de plusieurs heures à
-un ou deux jours. Pour suivre l'avancement :
+La première construction prend une dizaine de minutes. Ensuite le nœud
+télécharge la blockchain (plusieurs heures). Pour suivre :
 
 ```bash
 docker compose logs -f --tail 20 node
 ```
 
-Tant que le nœud n'est pas synchronisé, la pool redémarre en boucle et le site
-affiche « Pool hors ligne » : c'est normal. Ensuite :
+Pendant la synchronisation, le site affiche « Pool hors ligne » : c'est
+normal. Quand elle est finie, vérifiez la pool :
 
 ```bash
-docker compose logs --tail 30 pool
+docker compose logs --tail 40 miningcore
 ```
 
-## Connecter un mineur
+## Sauvegarder le portefeuille (à faire tout de suite)
+
+Au premier démarrage, le nœud crée un portefeuille `yanter` (nom technique hérité
+du premier nom de la pool, à ne pas changer) et l'adresse de la
+pool (visible dans `data/shared/pool-address`). Ce portefeuille reçoit les
+récompenses avant redistribution. **S'il est perdu, les DGB en attente le sont aussi.**
+
+```bash
+docker compose exec node digibyte-cli -datadir=/data -rpcport=14022 -rpcuser=VOTRE_RPC_USER -rpcpassword=VOTRE_RPC_PASSWORD -rpcwallet=yanter backupwallet /data/yanter-wallet-backup.dat
+```
+
+Copiez ensuite `data/node/yanter-wallet-backup.dat` hors du serveur, en lieu sûr.
+
+## Connecter un mineur (NerdQaxe++)
 
 | Champ | Valeur |
 |---|---|
-| URL | `stratum+tcp://votre-domaine:3333` |
-| Utilisateur | `votre_adresse_BCH.nom_de_la_machine` |
+| Stratum URL | `votre-domaine` ou l'adresse IP du serveur |
+| Port | `3333` |
+| Utilisateur | `votre_adresse_DGB.nom_de_la_machine` |
 | Mot de passe | `x` |
 
-Chacun met **sa propre adresse BCH** : c'est elle qui est payée. Utilisez une
-adresse d'un portefeuille dont vous détenez les clés.
+Chacun met **sa propre adresse DGB** : c'est elle qui est payée.
 
 ## Réglages (`.env`)
 
 | Variable | Effet |
 |---|---|
-| `POOL_FEE` | Frais de pool en %. À `0`, tout va aux mineurs. Au-dessus de 0, le moteur reverse 20 % de ces frais à ses développeurs. |
+| `POOL_FEE` + `FEE_ADDRESS` | Frais de pool en % (1 % par défaut) et adresse DGB qui les reçoit. Sans `FEE_ADDRESS`, aucun frais n'est prélevé. |
+| `MIN_PAYMENT` | Solde à partir duquel un mineur est payé automatiquement. |
 | `START_DIFF` | Difficulté de départ des mineurs (s'ajuste seule ensuite). |
-| `MINER_NAMES` | Surnoms affichés sur le site : `adresse=Yann,adresse=Terry`. |
-| `COINBASE_SIG` | Texte inscrit dans les blocs trouvés. |
+| `MINER_NAMES` | Surnoms affichés sur le site : `adresse=Yann,adresse=Geoffroy`. |
 
 Après une modification : `docker compose up -d`.
 
-Pour économiser le disque une fois la synchronisation finie, ajoutez la ligne
-`-prune=20000` à la commande du service `node` dans `docker-compose.yml`
-(le nœud ne garde alors que ~20 Go). Non testé ici.
+## À savoir
 
-## À savoir avant de se lancer
-
-- **La chance joue beaucoup.** Le temps moyen pour trouver un bloc vaut
-  `difficulté du réseau × 2³² ÷ taux de hash de la pool`. Le site l'affiche.
-  Avec quelques centaines de TH/s cela se compte en mois ; avec de petits
-  mineurs (type Bitaxe), en dizaines d'années. Entre deux blocs, personne
-  ne touche rien.
-- **Sauvegardes.** Le dossier `data/pool-logs` contient l'état des parts.
-  Le perdre remet les compteurs de partage à zéro.
-- **Sécurité.** Ne publiez jamais le fichier `.env`. Le port RPC du nœud
-  (8332) n'est pas exposé sur Internet et doit le rester.
+- **Fréquence des blocs.** Avec ~15 TH/s et un réseau SHA-256 autour de
+  40 PH/s (relevé de juillet 2026), comptez un bloc tous les 2 à 3 jours en
+  moyenne, avec de fortes variations. Le site affiche l'estimation à jour.
+- **Sauvegardes.** Outre le portefeuille, le dossier `data/db` contient les
+  soldes de chacun.
+- **Sécurité.** Ne publiez jamais `.env`. Les ports du nœud (14022), de la base
+  et de l'API Miningcore ne sont pas exposés sur Internet et doivent le rester.
 
 ## Ce qui a été vérifié, et ce qui ne l'a pas été
 
-Vérifié : le moteur compile à la version figée dans `pool/Dockerfile` ; il
-accepte la configuration générée par `pool/entrypoint.sh` ; le site et son API
-fonctionnent avec des fichiers de démonstration au format du moteur.
+Vérifié : Miningcore contient bien la monnaie `digibyte-sha256` et un exemple
+de configuration dont celle de GTY POOL est tirée ; le schéma de base de données
+se charge dans PostgreSQL 16 ; le site et son API fonctionnent contre une
+fausse API reproduisant les réponses de Miningcore ; l'archive DigiByte Core
+indiquée dans `node/Dockerfile` existe.
 
-Pas encore vérifié : l'ensemble `docker compose` avec un vrai nœud BCH
-synchronisé et un vrai mineur (impossible sans serveur). Les options passées à
-l'image `zquestz/bitcoin-cash-node` sont à confirmer au premier lancement.
+Pas encore vérifié : l'ensemble `docker compose` avec un vrai nœud DigiByte
+synchronisé et un vrai mineur. En particulier la construction de l'image
+Miningcore (elle reprend le Dockerfile officiel du projet), la création automatique du
+portefeuille par `node/entrypoint.sh`, et le calcul du temps moyen par bloc
+(il suppose que le nœud renvoie la difficulté SHA-256). À contrôler au
+premier lancement.
 
 ## Essayer le site sans miner
 
 ```bash
-python3 dev/make_mock_logs.py /tmp/yanter-demo
+python3 dev/mock_miningcore.py /tmp/yanter-demo
 ```
 
+Dans un autre terminal :
+
 ```bash
-POOL_LOG_DIR=/tmp/yanter-demo/logs DATA_DIR=/tmp/yanter-demo/data python3 web/server.py
+MC_API=http://localhost:4000 DATA_DIR=/tmp/yanter-demo python3 web/server.py
 ```
 
 Puis ouvrez http://localhost:8080.
