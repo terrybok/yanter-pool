@@ -72,6 +72,7 @@ services:
     ports:
       - "3333:3333" # stratum : c'est ici que les mineurs se connectent
       - "3334:3334" # stratum à très basse difficulté (Raspberry Pi, essais)
+      - "3335:3335" # stratum à haute difficulté (gros ASIC)
 
   # Site web GTY POOL (lit l'API interne de Miningcore, en lecture seule).
   web:

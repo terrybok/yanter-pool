@@ -59,6 +59,11 @@ cat > "$CONF" <<EOF
         "listenAddress": "0.0.0.0",
         "difficulty": 0.05,
         "varDiff": { "minDiff": 0.0001, "targetTime": 30, "retargetTime": 120, "variancePercent": 30 }
+      },
+      "3335": {
+        "listenAddress": "0.0.0.0",
+        "difficulty": 131072,
+        "varDiff": { "minDiff": 16384, "targetTime": 15, "retargetTime": 90, "variancePercent": 30 }
       }
     },
     "daemons": [

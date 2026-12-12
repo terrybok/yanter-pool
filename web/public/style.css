@@ -244,3 +244,11 @@ tr.real-row small { display: block; color: var(--ink-3); font-size: 12px; margin
 .lang { background: none; border: 1px solid var(--line); color: var(--ink-2); border-radius: 99px; padding: 5px 10px; font: 600 12px var(--mono); letter-spacing: .06em; margin-left: auto; }
 .lang:hover { color: var(--ink); border-color: var(--ink-3); }
 .top-in .pill { margin-left: 0; }
+
+.small-link { color: var(--ink-3); font-size: 12px; margin-left: 4px; text-decoration: none; }
+.small-link:hover { color: var(--accent); }
+.ports-table td code { color: var(--accent); font-size: 15px; }
+.muted-cell { color: var(--ink-2); font-size: 13.5px; }
+table.ports-table { min-width: 0; }
+.ports-table td { white-space: normal; }
+.ports-table td.nowrap { white-space: nowrap; }

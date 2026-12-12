@@ -63,7 +63,7 @@
         <button type="button" id="copy-btn" data-copy="stratum" data-en="Copy">Copier</button>
       </div>
       <dl class="kv">
-        <div><dt>Port</dt><dd><code id="port">3333</code></dd></div>
+        <div><dt>Port</dt><dd><code id="port">3333</code> <a href="#ports" class="small-link" data-en="(other machines)">(autres machines)</a></dd></div>
         <div><dt data-en="Username">Utilisateur</dt><dd data-en="&lt;code&gt;your_DGB_address.machine_name&lt;/code&gt;"><code>votre_adresse_DGB.nom_machine</code></dd></div>
         <div><dt data-en="Password">Mot de passe</dt><dd><code>x</code></dd></div>
         <div><dt data-en="Pool fee">Frais de pool</dt><dd id="fee">—</dd></div>
@@ -190,12 +190,30 @@
     </ol>
   </section>
 
+  <section id="ports" class="card">
+    <div class="card-head"><div>
+      <h2 data-en="Which port should I use?">Quel port choisir ?</h2>
+      <p class="muted" data-en="Pick the port that matches your machine: its starting difficulty suits that range of hashrate. Difficulty then adjusts automatically, so a slightly wrong choice still works, it just takes a few minutes longer to settle.">Choisissez le port qui correspond à votre machine : sa difficulté de départ est adaptée à cette puissance. La difficulté s'ajuste ensuite toute seule, donc un choix approximatif fonctionne quand même, il met juste quelques minutes de plus à se régler.</p>
+    </div></div>
+    <div class="table-scroll">
+      <table class="ports-table">
+        <thead><tr><th>Port</th><th data-en="Machine">Machine</th><th data-en="Hashrate">Puissance</th><th class="hide-sm" data-en="Setting">Réglage</th></tr></thead>
+        <tbody>
+          <tr><td><code>3334</code></td><td data-en="Computer, Raspberry Pi, NerdMiner">Ordinateur, Raspberry Pi, NerdMiner</td><td class="nowrap" data-en="under 1 TH/s">moins de 1 TH/s</td><td class="muted-cell hide-sm" data-en="starting difficulty 0.05, very low">difficulté de départ 0,05, très basse</td></tr>
+          <tr><td><code>3333</code></td><td data-en="Bitaxe, NerdQaxe, small ASICs">Bitaxe, NerdQaxe, petits ASIC</td><td class="nowrap" data-en="0.3 to 20 TH/s">de 0,3 à 20 TH/s</td><td class="muted-cell hide-sm" data-en="starting difficulty 4,096 · recommended port">difficulté de départ 4 096 · port conseillé</td></tr>
+          <tr><td><code>3335</code></td><td data-en="Antminer S19 / S21, Whatsminer, large ASICs">Antminer S19 / S21, Whatsminer, gros ASIC</td><td class="nowrap" data-en="over 20 TH/s">plus de 20 TH/s</td><td class="muted-cell hide-sm" data-en="starting difficulty 131,072">difficulté de départ 131 072</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" data-en="Pool address, username and password are the same on every port. Not sure? Use 3333.">L'adresse de la pool, l'utilisateur et le mot de passe sont les mêmes sur tous les ports. Dans le doute, prenez le 3333.</p>
+  </section>
+
   <section id="connexion" class="two">
     <div class="card">
       <h2 data-en="Connect in 3 steps">Se connecter en 3 étapes</h2>
       <ol class="steps">
         <li data-en="&lt;b&gt;A DGB address of your own.&lt;/b&gt; Create one in the Trust Wallet app: add DigiByte (DGB), tap “Receive” and copy the address shown. Avoid an exchange deposit address."><b>Une adresse DGB à vous.</b> Créez-la dans l'application Trust Wallet : ajoutez DigiByte (DGB), touchez « Recevoir » et copiez l'adresse affichée. Évitez une adresse de dépôt d'une plateforme d'échange.</li>
-        <li data-en="&lt;b&gt;Set up your machine.&lt;/b&gt; In the miner&#x27;s interface, enter the pool address above, your DGB address as username followed by a dot and a machine name (&lt;code&gt;D8k…xyz.livingroom&lt;/code&gt;), and &lt;code&gt;x&lt;/code&gt; as password."><b>Réglez votre machine.</b> Dans l'interface de l'ASIC, renseignez l'adresse de la pool ci-dessus, votre adresse DGB comme utilisateur suivie d'un point et d'un nom de machine (<code>D8k…xyz.salon</code>), et <code>x</code> en mot de passe.</li>
+        <li data-en="&lt;b&gt;Set up your machine.&lt;/b&gt; In the miner&#x27;s interface, enter the pool address above, the port suited to your machine (see “Which port should I use?”), your DGB address as username followed by a dot and a machine name (&lt;code&gt;D8k…xyz.livingroom&lt;/code&gt;), and &lt;code&gt;x&lt;/code&gt; as password."><b>Réglez votre machine.</b> Dans l'interface de l'ASIC, renseignez l'adresse de la pool ci-dessus, le port adapté à votre machine (voir « Quel port choisir ? »), votre adresse DGB comme utilisateur suivie d'un point et d'un nom de machine (<code>D8k…xyz.salon</code>), et <code>x</code> en mot de passe.</li>
         <li data-en="&lt;b&gt;Check here.&lt;/b&gt; After about ten minutes, your address appears in the miners table."><b>Vérifiez ici.</b> Après une dizaine de minutes, votre adresse apparaît dans le tableau des mineurs.</li>
       </ol>
     </div>
