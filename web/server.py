@@ -762,6 +762,12 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(detail)
         if url.path.startswith("/api/"):
             return self.send_json({"error": "inconnu"}, 404)
+        if url.path.startswith("/account/"):
+            addr = unquote(url.path[len("/account/"):]).strip("/ ")
+            if not ADDR_RE.match(addr):
+                self.send_error(404)
+                return None
+            self.path = "/account.html"  # même page pour toutes les adresses ; le script lit l'adresse
         return super().do_GET()
 
 

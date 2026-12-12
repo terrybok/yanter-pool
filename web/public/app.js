@@ -24,6 +24,10 @@ function bigHtml(v) {
 const dgb = (v, d = 2) => `${nf(v || 0, d)} DGB`;
 const shortAddr = (a) => { const s = String(a || ""); return s.length > 16 ? `${s.slice(0, 7)}…${s.slice(-6)}` : s; };
 const who = (name, addr) => `${name ? `<span class="who">${esc(name)}</span>` : ""}<span class="addr">${esc(shortAddr(addr))}</span>`;
+const PAGE = document.body.dataset.page || "home";
+const accountUrl = (addr) => `/account/${encodeURIComponent(addr)}`;
+// Nom du mineur cliquable : ouvre sa page personnelle.
+const whoLink = (name, addr) => (addr ? `<a class="miner-link" href="${accountUrl(addr)}" title="${L("Voir la page de ce mineur", "Open this miner's page")}">${who(name, addr)}</a>` : who(name, addr));
 const txLink = (link) => (/^https:\/\//.test(link || "") ? `<a href="${esc(link)}" target="_blank" rel="noopener">${L("voir", "view")}</a>` : "—");
 
 function duration(sec) {
@@ -194,7 +198,7 @@ function renderMiners(d) {
   }
 
   $("miners-body").innerHTML = miners.length ? miners.map((m) => `<tr>
-      <td><i class="sw" style="background:${colors[m.address]}"></i><a class="miner-link" href="?adresse=${encodeURIComponent(m.address)}#mon-mineur" title="${L("Voir les statistiques de ce mineur", "See this miner's statistics")}">${who(m.name, m.address)}</a><span class="badges">${badgeChips(m.badges)}</span></td>
+      <td><i class="sw" style="background:${colors[m.address]}"></i>${whoLink(m.name, m.address)}<span class="badges">${badgeChips(m.badges)}</span></td>
       <td class="r">${hashText(m.hashrate)}</td>
       <td class="r">${total > 0 ? nf((m.hashrate / total) * 100, 1) + " %" : "—"}</td>
       <td class="r">${dgb(m.pending)}${eurSmall(m.pending)}</td>
@@ -274,9 +278,9 @@ function renderCalc() {
     (real ? L(" La ligne « Réel » reprend les gains effectifs de la pool sur la période, ramenés à ce taux de hash.", " The “Actual” row shows the pool's real earnings over the period, scaled to this hashrate.") :
       L(" Une ligne « Réel » apparaîtra avec les gains effectifs de la pool dès le premier bloc confirmé.", " An “Actual” row with the pool's real earnings will appear after the first confirmed block."));
 }
-$("calc").addEventListener("submit", (e) => e.preventDefault());
+if (PAGE === "home") $("calc").addEventListener("submit", (e) => e.preventDefault());
 // Les valeurs saisies sont mémorisées sur cet appareil d'une visite à l'autre.
-["c-hash", "c-watt", "c-kwh"].forEach((id) => {
+if (PAGE === "home") ["c-hash", "c-watt", "c-kwh"].forEach((id) => {
   const input = $(id);
   try {
     const saved = localStorage.getItem("gty-" + id);
@@ -297,7 +301,7 @@ function renderBlocks(d) {
     <td><b>${nf(b.height)}</b></td>
     <td>${b.time ? dateText(b.time) : "—"}</td>
     <td><span class="tag ${cls[b.status] || "idle"}">${label[b.status] || esc(b.status)}${b.status === "pending" && b.progress > 0 ? ` ${nf(b.progress * 100)} %` : ""}</span></td>
-    <td>${who(b.miner_name, b.miner)}</td>
+    <td>${whoLink(b.miner_name, b.miner)}</td>
     <td class="r">${b.effort != null ? nf(b.effort * 100) + " %" : "—"}</td>
     <td class="r">${b.reward ? dgb(b.reward) + eurSmall(b.reward) : "—"}</td>
   </tr>`).join("");
@@ -307,7 +311,7 @@ function renderPayments(d) {
   if (!d.payments.length) return;
   $("payments-body").innerHTML = d.payments.map((p) => `<tr>
     <td>${p.time ? dateText(p.time) : "—"}</td>
-    <td>${who(p.name, p.address)}</td>
+    <td>${whoLink(p.name, p.address)}</td>
     <td class="r">${dgb(p.amount)}</td>
     <td class="r">${txLink(p.link)}</td>
   </tr>`).join("");
@@ -384,7 +388,7 @@ document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("clic
   document.querySelectorAll(".seg button").forEach((o) => o.classList.toggle("on", o === b));
   loadChart();
 }));
-window.addEventListener("resize", () => { drawChart(lastPoints); if (lastMiner) drawMinerChart(lastMiner); });
+window.addEventListener("resize", () => { if (PAGE === "home") drawChart(lastPoints); if (lastMiner) drawMinerChart(lastMiner); });
 
 /* ── mon mineur ── */
 async function lookup(addr, fromUser = false) {
@@ -404,7 +408,7 @@ async function lookup(addr, fromUser = false) {
   const u = await res.json();
   if (u.price_eur) price = u.price_eur;
   const now = Date.now() / 1000;
-  out.innerHTML = `
+  out.innerHTML = (PAGE === "home" ? `<p class="note"><a class="page-link" href="${accountUrl(u.address || addr)}">${L("Ouvrir la page de ce mineur →", "Open this miner's page →")}</a></p>` : "") + `
     <div class="mini">
       <div><p class="label">${L("Taux de hash actuel", "Current hashrate")}</p><p class="num">${hashHtml(u.hashrate)}</p><p class="sub">${u.workers.filter((w) => w.hashrate > 0).length} ${L("machine(s) en ligne", "machine(s) online")}</p></div>
       <div><p class="label">${L("Solde en attente", "Pending balance")}</p><p class="num">${nf(u.pending, 2)}<small>DGB</small></p><p class="sub">${eur(u.pending)}</p></div>
@@ -441,10 +445,10 @@ function drawMinerChart(u) {
   if (u.history.length < 2) box.innerHTML = `<div class="empty-chart">${L("La courbe apparaît après quelques heures de minage.", "The curve appears after a few hours of mining.")}</div>`;
   else drawChart(u.history, box, true);
 }
-$("lookup").addEventListener("submit", (e) => { e.preventDefault(); lookup($("addr").value, true); });
+if (PAGE === "home") $("lookup").addEventListener("submit", (e) => { e.preventDefault(); lookup($("addr").value, true); });
 
 /* ── divers ── */
-$("copy-btn").addEventListener("click", async (e) => {
+if (PAGE === "home") $("copy-btn").addEventListener("click", async (e) => {
   try {
     await navigator.clipboard.writeText($("stratum").textContent);
     e.target.textContent = L("Copié", "Copied");
@@ -452,7 +456,7 @@ $("copy-btn").addEventListener("click", async (e) => {
   } catch { /* presse-papiers refusé : l'adresse reste sélectionnable */ }
 });
 
-$("ntfy-copy").addEventListener("click", async (e) => {
+if (PAGE === "home") $("ntfy-copy").addEventListener("click", async (e) => {
   try {
     await navigator.clipboard.writeText($("ntfy-topic").textContent);
     e.target.textContent = L("Copié", "Copied");
@@ -469,11 +473,35 @@ async function refresh() {
   }
 }
 
-refresh();
-loadChart();
-setInterval(refresh, 30000);
-setInterval(loadChart, 120000);
-try {
-  const saved = new URLSearchParams(location.search).get("adresse") || localStorage.getItem("yanter-addr");
-  if (saved) { $("addr").value = saved; lookup(saved); }
-} catch { /* stockage indisponible */ }
+if (PAGE === "home") {
+  refresh();
+  loadChart();
+  setInterval(refresh, 30000);
+  setInterval(loadChart, 120000);
+  try {
+    const saved = new URLSearchParams(location.search).get("adresse") || localStorage.getItem("yanter-addr");
+    if (saved) { $("addr").value = saved; lookup(saved); }
+  } catch { /* stockage indisponible */ }
+}
+
+/* ── page personnelle d'un mineur : /account/<adresse> ── */
+if (PAGE === "account") {
+  const addr = decodeURIComponent(location.pathname.split("/").filter(Boolean)[1] || "");
+  $("acct-addr").textContent = addr;
+  $("acct-explorer").href = `https://chainz.cryptoid.info/dgb/address.dws?${encodeURIComponent(addr)}.htm`;
+  $("acct-copy").addEventListener("click", async (e) => {
+    try {
+      await navigator.clipboard.writeText(addr);
+      e.target.textContent = L("Copié", "Copied");
+      setTimeout(() => { e.target.textContent = L("Copier", "Copy"); }, 1500);
+    } catch { /* presse-papiers refusé : l'adresse reste sélectionnable */ }
+  });
+  // la cote du DGB sert aux montants en euros
+  fetch("/api/summary").then((r) => r.json()).then((d) => {
+    price = d.price_eur || null;
+    const state = !d.online ? "off" : d.syncing ? "sync" : "on";
+    $("pill").className = `pill ${state}`;
+    $("pill-text").textContent = { off: L("Pool hors ligne", "Pool offline"), sync: L("Synchronisation…", "Syncing…"), on: L("Pool en ligne", "Pool online") }[state];
+  }).catch(() => {}).finally(() => lookup(addr));
+  setInterval(() => lookup(addr), 60000);
+}
